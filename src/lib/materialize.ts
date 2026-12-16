@@ -11,6 +11,7 @@ import { getDirectusConfig, useMock } from './config';
 import { coverImageId, fetchPublishedFieldNotes, normalizeTags } from './directus';
 import type { FieldNote, FieldNoteRaw } from './types';
 import { mockFieldNotes } from '../fixtures/fieldnotes';
+import { bootstrapEnvAndTls } from './tls';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const MEDIA_DIR = path.join(ROOT, 'public', 'media');
@@ -60,6 +61,7 @@ async function materializeRawNotes(raw: FieldNoteRaw[]): Promise<FieldNote[]> {
 }
 
 export async function materializePosts(): Promise<FieldNote[]> {
+	bootstrapEnvAndTls();
 	await mkdir(path.dirname(GENERATED_POSTS_PATH), { recursive: true });
 	await mkdir(MEDIA_DIR, { recursive: true });
 

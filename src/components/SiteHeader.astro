@@ -24,7 +24,7 @@ const linkClass = (key: 'index' | 'about') =>
 		</a>
 		<div class="flex items-center gap-4 md:gap-8">
 			<nav class="flex items-center gap-6 md:gap-8" aria-label="Primary">
-				<a href="/" class={linkClass('index')}>Index</a>
+				<a href="/" class={`${linkClass('index')} hidden md:inline`}>Index</a>
 				<a href="/about/" class={linkClass('about')}>About</a>
 			</nav>
 			<ThemeToggle />

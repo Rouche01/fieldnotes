@@ -14,19 +14,35 @@ async function readGenerated(): Promise<FieldNote[] | null> {
 }
 
 /**
- * All published notes (newest first). Prefers `src/data/generated/posts.json`
- * from `npm run materialize`. In mock mode, falls back to fixtures.
+ * All published notes (newest first).
+ *
+ * - `astro dev`: refresh from Directus on each load (CMS edits show up after refresh).
+ *   Falls back to `posts.json` if Directus is unreachable.
+ * - `astro build`: uses `src/data/generated/posts.json` from `npm run materialize`.
  */
 export async function getAllPosts(): Promise<FieldNote[]> {
+	if (useMock()) {
+		return mockFieldNotes;
+	}
+
+	if (import.meta.env.DEV) {
+		try {
+			return await materializePosts();
+		} catch (err) {
+			const cached = await readGenerated();
+			if (cached) {
+				console.warn(
+					'[posts] Directus refresh failed — using cached posts.json.',
+					err instanceof Error ? err.message : err,
+				);
+				return cached;
+			}
+			throw err;
+		}
+	}
+
 	const generated = await readGenerated();
 	if (generated) return generated;
-
-	if (useMock()) return mockFieldNotes;
-
-	// Dev convenience: materialize on first read if the pre-step was skipped.
-	if (import.meta.env.DEV) {
-		return materializePosts();
-	}
 
 	throw new Error(
 		`Missing ${GENERATED_POSTS_PATH}. Run \`npm run materialize\` before \`astro build\`.`,

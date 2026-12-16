@@ -14,7 +14,7 @@ Field Notes uses the **same Directus instance as creatuuls-lp** (`https://direct
 | `summary` | text | Meta description, OG, RSS |
 | `body` | Markdown (long text) | |
 | `tags` | JSON / tags UI | Array of strings |
-| `cover_image` | file (image) | Optional; mirrored at build |
+| `cover_image` | file (image) | Optional; mirrored at build. Target **1000×420** (DEV.to cover ratio) for a uniform post header |)
 | `canonical_url` | string | Optional absolute canonical |
 
 ## 1. Run the setup script (once, idempotent)
@@ -118,6 +118,26 @@ curl -fsSk -H "Authorization: Bearer $DIRECTUS_TOKEN" \
 ```
 
 Expect `pong` / JSON. A 401/403 means the token or permissions are wrong.
+
+## Import from DEV.to
+
+One-off (idempotent) import of published posts from [dev.to/rouche01](https://dev.to/rouche01) into `fieldnotes`. Sets `canonical_url` to the DEV.to article URL. Re-run updates existing rows matched by `slug`.
+
+```bash
+# Preview only
+DRY_RUN=1 DIRECTUS_INSECURE_TLS=1 npm run import:devto
+
+# Write to Directus (admin / create+update token)
+DIRECTUS_INSECURE_TLS=1 npm run import:devto
+```
+
+Optional: `DEVTO_USERNAME=rouche01` (default).
+
+Cover images are imported into Directus files when present.
+
+Posts whose Markdown is only a `{% embed https://dev.to/... %}` Liquid tag (cross-post stubs) are **skipped** so Field Notes does not duplicate the embedded article.
+
+Inline images that still point at DEV/CDN hosts are left as-is in Markdown (readers load them from DEV); only Directus `/assets/` URLs are mirrored at build time.
 
 ## Related
 

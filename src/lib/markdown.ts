@@ -1,8 +1,12 @@
 import GithubSlugger from 'github-slugger';
 import { marked, type Tokens } from 'marked';
 import { codeToHtml } from 'shiki';
+import { extractDevtoLiquid, fillDevtoLiquidPlaceholders } from './devto-liquid';
 
 const slugger = new GithubSlugger();
+
+// DEV.to treats soft line breaks as <br> (e.g. bold scenario title + description).
+marked.use({ breaks: true, gfm: true });
 
 export async function renderMarkdown(markdown: string): Promise<string> {
 	slugger.reset();
@@ -24,9 +28,14 @@ export async function renderMarkdown(markdown: string): Promise<string> {
 		return `<!--CODE:${encodeURIComponent(language)}:${encodeURIComponent(text)}-->`;
 	};
 
-	const raw = await marked.parse(markdown, { renderer, async: true });
+	const { markdown: prepared, parts } = extractDevtoLiquid(markdown);
+	const raw = await marked.parse(prepared, { renderer, async: true });
+	const withLiquid = await fillDevtoLiquidPlaceholders(
+		typeof raw === 'string' ? raw : String(raw),
+		parts,
+	);
 
-	return replaceCodePlaceholders(typeof raw === 'string' ? raw : String(raw));
+	return replaceCodePlaceholders(withLiquid);
 }
 
 async function replaceCodePlaceholders(html: string): Promise<string> {
