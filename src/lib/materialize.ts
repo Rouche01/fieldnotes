@@ -1,6 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import {
 	collectAssetIds,
 	downloadAsset,
@@ -14,7 +13,9 @@ import type { FieldNote, FieldNoteRaw } from './types';
 import { mockFieldNotes } from '../fixtures/fieldnotes';
 import { bootstrapEnvAndTls } from './tls';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+// process.cwd() — not import.meta.url — so Astro prerender bundles still resolve
+// to the repo root (bundled chunks live under dist/, which breaks ../.. from URL).
+const ROOT = process.cwd();
 export const MEDIA_DIR = path.join(ROOT, 'public', 'media');
 export const GENERATED_POSTS_PATH = path.join(ROOT, 'src', 'data', 'generated', 'posts.json');
 
