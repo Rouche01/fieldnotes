@@ -1,0 +1,157 @@
+---
+/**
+ * Sparse topographic line sketch — trail, waypoints, basecamp.
+ * Color inherits via currentColor (set muted on the wrapper).
+ */
+---
+
+<svg
+	class="about-hero-illu h-auto w-full max-w-xl"
+	viewBox="0 0 480 160"
+	fill="none"
+	xmlns="http://www.w3.org/2000/svg"
+	aria-hidden="true"
+	focusable="false"
+>
+	<!-- Soft contour field -->
+	<path
+		class="about-hero-illu__contour about-hero-illu__contour--a"
+		d="M24 118c48-28 92-44 148-40 62 4 108 28 164 22 40-4 72-22 104-48"
+		stroke="currentColor"
+		stroke-width="1"
+		stroke-linecap="round"
+	/>
+	<path
+		class="about-hero-illu__contour about-hero-illu__contour--b"
+		d="M40 136c52-24 98-38 152-34 58 4 102 24 154 18 38-4 68-18 94-38"
+		stroke="currentColor"
+		stroke-width="1"
+		stroke-linecap="round"
+	/>
+	<path
+		class="about-hero-illu__contour about-hero-illu__contour--c"
+		d="M56 48c44 18 88 28 140 22 54-6 96-28 148-34 36-4 64 2 88 18"
+		stroke="currentColor"
+		stroke-width="1"
+		stroke-linecap="round"
+	/>
+
+	<!-- Main trail -->
+	<path
+		class="about-hero-illu__trail"
+		d="M28 98c36-22 68-40 108-36 42 4 62 34 102 38 44 4 72-22 108-40 28-14 52-22 78-18"
+		stroke="currentColor"
+		stroke-width="1.5"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+	/>
+
+	<!-- Waypoints -->
+	<g class="about-hero-illu__marks" stroke="currentColor" stroke-width="1.25">
+		<circle cx="88" cy="74" r="3.25" fill="none" />
+		<circle cx="214" cy="98" r="3.25" fill="none" />
+		<path d="M214 91.5v-4.5M214 104.5v4.5M207.5 98h-4.5M220.5 98h4.5" stroke-linecap="round" />
+	</g>
+
+	<!-- Basecamp marker (open square + survey ticks) -->
+	<g
+		class="about-hero-illu__basecamp"
+		transform="translate(424 42) rotate(12)"
+		stroke="currentColor"
+		stroke-width="1.35"
+	>
+		<rect x="-6" y="-6" width="12" height="12" fill="none" />
+		<path d="M0 -10v4M0 6v4M-10 0h4M6 0h4" stroke-linecap="round" />
+	</g>
+</svg>
+
+<style>
+	.about-hero-illu__trail {
+		opacity: 0.72;
+		stroke-dasharray: 520;
+		stroke-dashoffset: 520;
+		animation: about-hero-draw 1.4s ease-out 0.15s forwards;
+	}
+
+	.about-hero-illu__contour {
+		opacity: 0;
+	}
+
+	.about-hero-illu__contour--a {
+		animation: about-hero-fade-a 0.9s ease-out 0.5s forwards;
+	}
+	.about-hero-illu__contour--b {
+		animation: about-hero-fade-b 0.9s ease-out 0.65s forwards;
+	}
+	.about-hero-illu__contour--c {
+		animation: about-hero-fade-c 0.9s ease-out 0.8s forwards;
+	}
+
+	.about-hero-illu__marks {
+		opacity: 0;
+		animation: about-hero-fade-marks 0.6s ease-out 1s forwards;
+	}
+
+	.about-hero-illu__basecamp {
+		opacity: 0;
+		animation: about-hero-fade-camp 0.6s ease-out 1.15s forwards;
+	}
+
+	@keyframes about-hero-draw {
+		to {
+			stroke-dashoffset: 0;
+		}
+	}
+
+	@keyframes about-hero-fade-a {
+		to {
+			opacity: 0.28;
+		}
+	}
+	@keyframes about-hero-fade-b {
+		to {
+			opacity: 0.18;
+		}
+	}
+	@keyframes about-hero-fade-c {
+		to {
+			opacity: 0.18;
+		}
+	}
+	@keyframes about-hero-fade-marks {
+		to {
+			opacity: 0.65;
+		}
+	}
+	@keyframes about-hero-fade-camp {
+		to {
+			opacity: 0.8;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.about-hero-illu__trail {
+			animation: none !important;
+			stroke-dasharray: none;
+			stroke-dashoffset: 0;
+			opacity: 0.72;
+		}
+		.about-hero-illu__contour--a {
+			animation: none !important;
+			opacity: 0.28;
+		}
+		.about-hero-illu__contour--b,
+		.about-hero-illu__contour--c {
+			animation: none !important;
+			opacity: 0.18;
+		}
+		.about-hero-illu__marks {
+			animation: none !important;
+			opacity: 0.65;
+		}
+		.about-hero-illu__basecamp {
+			animation: none !important;
+			opacity: 0.8;
+		}
+	}
+</style>
