@@ -17,8 +17,12 @@ pnpm-debug.log*
 .env
 .env.production
 
+# Local copies of private Caddy / Tailnet CAs (never commit)
+certs/
+
 # macOS-specific files
 .DS_Store
 
 # jetbrains setting folder
 .idea/
+.cursor/

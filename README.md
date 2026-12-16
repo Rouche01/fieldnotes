@@ -21,6 +21,16 @@ npm run dev
 
 Requires Tailscale for live Directus. Mock/fixture mode and the rest of the pipeline land in the next plan steps.
 
+### Directus collection (one-time)
+
+Creates the `fieldnotes` collection on the shared creatuuls Directus (idempotent). Needs an **admin** token. Do not run from CI.
+
+```sh
+npm run setup:directus
+```
+
+Role + read-only build token steps: [`infra/directus/README.md`](infra/directus/README.md).
+
 ## Commands
 
 | Command | Action |
