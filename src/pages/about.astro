@@ -5,63 +5,91 @@ import { SITE } from '../lib/site';
 
 <BaseLayout
 	title="About"
-	description="A working log of infrastructure decisions, web systems, and small experiments."
+	description="Richard Emate — product engineer in Berlin, writing working notes on building and understanding systems."
 	active="about"
 >
 	<main class="mx-auto w-full max-w-7xl px-6 py-12 md:px-12 md:py-16">
 		<article class="flex max-w-3xl flex-col gap-8">
 			<p class="font-mono text-xs text-muted-foreground">FIELD NOTES / ABOUT</p>
-			<h1 class="text-4xl font-semibold tracking-tight">A working log, kept in public.</h1>
+			<h1 class="text-4xl font-semibold tracking-tight">Notes from the seams.</h1>
 			<div class="flex flex-col gap-4 text-base leading-7 text-foreground">
 				<p>
-					I keep notes on the systems I build and the decisions I want to remember: infrastructure,
-					web platforms, homelab experiments, and the seams between them. The aim is practical —
-					enough context to reproduce a result, and enough honesty to show where the edges are.
+					I'm Richard Emate — a senior product engineer in Berlin. By day I ship product experiences
+					with React, TypeScript, and whatever else the stack needs. By night (and often by accident)
+					I follow questions until they turn into libraries, experiments, or a long note like this one.
 				</p>
 				<p>
-					Field Notes is for engineers and builders who would rather read a careful note than a hot
-					take. Posts are written from real work, with the useful commands, trade-offs, and failure
-					paths left in.
+					I believe most interesting work sits where fields touch. I care about systems that hold
+					together under change, and about usability, performance, and privacy when those systems meet
+					people. Field Notes is where I dig into how things actually work, run experiments, and write
+					up what I learned — mostly because I enjoy it, and hopefully because someone else finds it
+					useful too.
 				</p>
 			</div>
-			<section>
-				<h2 class="text-xl font-medium">Elsewhere</h2>
-				<ul class="mt-4 flex flex-col">
-					<li class="flex items-center justify-between gap-6 border-t border-border py-4">
-						<a
-							href={SITE.links.home}
-							class="text-sm underline decoration-border underline-offset-4 hover:decoration-foreground"
-						>
-							theemate.com
-						</a>
-						<span class="text-sm text-muted-foreground">Personal site</span>
-					</li>
-					<li class="flex items-center justify-between gap-6 border-t border-border py-4">
-						<a
-							href={SITE.links.github}
-							class="text-sm underline decoration-border underline-offset-4 hover:decoration-foreground"
-						>
-							GitHub (Rouche01)
-						</a>
-						<span class="text-sm text-muted-foreground">Code and experiments</span>
-					</li>
-					<li class="flex items-center justify-between gap-6 border-y border-border py-4">
-						<a
-							href={SITE.links.linkedin}
-							class="text-sm underline decoration-border underline-offset-4 hover:decoration-foreground"
-						>
-							LinkedIn
-						</a>
-						<span class="text-sm text-muted-foreground">Professional profile</span>
-					</li>
-				</ul>
-			</section>
 			<a
-				href="/"
-				class="w-fit text-sm underline decoration-border underline-offset-4 hover:decoration-foreground"
+				href={SITE.links.home}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="basecamp group relative mt-4 flex w-full max-w-md flex-col gap-3 overflow-hidden border border-dashed border-border px-6 py-8 no-underline outline-offset-4 transition-[border-color,border-style,transform] duration-300 ease-out hover:border-solid hover:border-foreground/35 focus-visible:border-solid focus-visible:border-foreground/35 active:translate-x-[-2px]"
 			>
-				← Return to the index
+				<span
+					class="basecamp__fill pointer-events-none absolute inset-0 -z-10 origin-right scale-x-0 bg-muted/60 transition-transform duration-500 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100"
+					aria-hidden="true"
+				></span>
+				<span
+					class="font-mono text-xs tracking-widest text-muted-foreground transition-[letter-spacing,color] duration-300 group-hover:tracking-[0.28em] group-hover:text-foreground group-focus-visible:tracking-[0.28em] group-focus-visible:text-foreground"
+				>
+					END OF TRAIL
+				</span>
+				<span
+					class="flex items-baseline gap-3 text-3xl font-semibold tracking-tight text-foreground md:text-4xl"
+				>
+					<span
+						class="basecamp__arrow inline-block transition-transform duration-300 ease-out group-hover:-translate-x-2 group-focus-visible:-translate-x-2"
+						aria-hidden="true"
+					>
+						←
+					</span>
+					<span class="transition-transform duration-300 ease-out group-hover:-translate-x-1 group-focus-visible:-translate-x-1">
+						Basecamp
+					</span>
+				</span>
+				<span
+					class="flex items-center gap-2 text-sm leading-6 text-muted-foreground transition-colors duration-300 group-hover:text-foreground/80 group-focus-visible:text-foreground/80"
+				>
+					<span>Back to theemate.com — where the rest of the map lives.</span>
+					<span
+						class="basecamp__hint font-mono text-xs opacity-0 transition-[opacity,transform] duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 translate-x-2"
+						aria-hidden="true"
+					>
+						↗
+					</span>
+				</span>
 			</a>
 		</article>
 	</main>
 </BaseLayout>
+
+<style>
+	@media (prefers-reduced-motion: reduce) {
+		.basecamp,
+		.basecamp__fill,
+		.basecamp__arrow,
+		.basecamp__hint,
+		.basecamp span {
+			transition: none !important;
+			transform: none !important;
+		}
+
+		.basecamp:hover .basecamp__fill,
+		.basecamp:focus-visible .basecamp__fill {
+			transform: none;
+			opacity: 0.5;
+		}
+
+		.basecamp:hover .basecamp__hint,
+		.basecamp:focus-visible .basecamp__hint {
+			opacity: 1;
+		}
+	}
+</style>
