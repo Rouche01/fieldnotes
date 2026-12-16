@@ -52,6 +52,10 @@ OAuth client must allow tag **`tag:ci`** and **Auth Keys: Write**.
 4. Upload `dist` as artifact **`fieldnotes-site`**
 5. `wrangler pages deploy dist` → Cloudflare Pages project **`fieldnotes`**
 
+## Pages project
+
+CI creates the **`fieldnotes`** Pages project on first run if missing (`wrangler pages project create`). You can also create it in the dashboard: **Workers & Pages → Create → Pages → Direct Upload**, name `fieldnotes`.
+
 ## Smoke test
 
 1. Add secrets above on `Rouche01/fieldnotes`

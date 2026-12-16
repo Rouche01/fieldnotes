@@ -118,9 +118,18 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      # First deploy: project must exist. Create is a no-op failure if it already does.
+      - name: Ensure Cloudflare Pages project
+        uses: cloudflare/wrangler-action@v3
+        continue-on-error: true
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create ${{ vars.CF_PAGES_PROJECT || 'fieldnotes' }} --production-branch=main
+
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=${{ vars.CF_PAGES_PROJECT || 'fieldnotes' }}
+          command: pages deploy dist --project-name=${{ vars.CF_PAGES_PROJECT || 'fieldnotes' }} --commit-dirty=true
