@@ -1,0 +1,44 @@
+---
+import { SITE, absoluteUrl } from '../lib/site';
+
+interface Props {
+	title: string;
+	description?: string | null;
+	canonicalPath?: string;
+	canonicalUrl?: string | null;
+	ogImage?: string | null;
+	ogType?: 'website' | 'article';
+}
+
+const {
+	title,
+	description = SITE.description,
+	canonicalPath = Astro.url.pathname,
+	canonicalUrl,
+	ogImage,
+	ogType = 'website',
+} = Astro.props;
+
+const fullTitle = title === SITE.name ? title : `${title} · ${SITE.name}`;
+const canonical = canonicalUrl?.trim() || absoluteUrl(canonicalPath);
+const desc = description?.trim() || SITE.description;
+const image = ogImage
+	? ogImage.startsWith('http')
+		? ogImage
+		: absoluteUrl(ogImage)
+	: undefined;
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={desc} />
+<link rel="canonical" href={canonical} />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={desc} />
+<meta property="og:type" content={ogType} />
+<meta property="og:url" content={canonical} />
+{image && <meta property="og:image" content={image} />}
+<meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={desc} />
+{image && <meta name="twitter:image" content={image} />}

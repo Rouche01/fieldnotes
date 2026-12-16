@@ -1,0 +1,138 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TagBadge from '../components/TagBadge.astro';
+import { getAllPosts } from '../lib/posts';
+import { formatDate, noteNumberForSlug, readingMinutes } from '../lib/format';
+import { renderMarkdown } from '../lib/markdown';
+import type { FieldNote } from '../lib/types';
+
+export async function getStaticPaths() {
+	const posts = await getAllPosts();
+	return posts.map((post, index) => ({
+		params: { slug: post.slug },
+		props: {
+			post,
+			prev: posts[index + 1] ?? null,
+			next: posts[index - 1] ?? null,
+			all: posts,
+		},
+	}));
+}
+
+interface Props {
+	post: FieldNote;
+	prev: FieldNote | null;
+	next: FieldNote | null;
+	all: FieldNote[];
+}
+
+const { post, prev, next, all } = Astro.props;
+const html = await renderMarkdown(post.body ?? '');
+const date = formatDate(post.published_at);
+const mins = readingMinutes(post.body);
+const number = noteNumberForSlug(all, post.slug);
+---
+
+<BaseLayout
+	title={post.title}
+	description={post.summary}
+	canonicalPath={`/${post.slug}/`}
+	canonicalUrl={post.canonical_url}
+	ogImage={post.cover_image}
+	ogType="article"
+	active="index"
+>
+	<main class="mx-auto flex w-full max-w-7xl flex-col gap-8 p-6 md:flex-row md:gap-12 md:p-12">
+		<aside class="hidden w-40 shrink-0 pt-2 md:block">
+			<p class="font-mono text-xs leading-5 text-muted-foreground">
+				FIELD NOTE
+				<br />/ {number}
+			</p>
+			<div aria-hidden="true" class="mt-6 flex items-end gap-2">
+				<div class="h-3 border-l border-border"></div>
+				<div class="h-5 border-l border-border"></div>
+				<div class="h-3 border-l border-border"></div>
+				<div class="h-3 border-l border-border"></div>
+				<div class="h-5 border-l border-border"></div>
+			</div>
+		</aside>
+
+		<article class="w-full max-w-3xl">
+			<div class="flex flex-col gap-6">
+				<a
+					href="/"
+					class="w-fit text-sm text-muted-foreground no-underline transition-colors hover:text-foreground"
+				>
+					← All notes
+				</a>
+				<div class="flex flex-col gap-4">
+					<p class="font-mono text-xs text-muted-foreground md:hidden">FIELD NOTE / {number}</p>
+					<p class="font-mono text-xs text-muted-foreground">
+						{date}{date && ' · '}{mins} MIN READ
+					</p>
+					<h1 class="text-3xl font-semibold leading-tight tracking-tight text-foreground md:text-4xl">
+						{post.title}
+					</h1>
+					{
+						post.summary && (
+							<p class="max-w-2xl text-lg leading-7 text-muted-foreground">{post.summary}</p>
+						)
+					}
+					{
+						post.tags.length > 0 && (
+							<div class="flex flex-wrap gap-2">
+								{post.tags.map((tag) => (
+									<TagBadge tag={tag} />
+								))}
+							</div>
+						)
+					}
+				</div>
+			</div>
+
+			{
+				post.cover_image && (
+					<figure class="mt-10 flex flex-col gap-3">
+						<img
+							src={post.cover_image}
+							alt=""
+							class="h-48 w-full rounded-sm object-cover md:h-64"
+						/>
+					</figure>
+				)
+			}
+
+			<div class="prose-fn mt-10" set:html={html} />
+
+			<nav
+				aria-label="Article navigation"
+				class="mt-10 flex flex-col gap-4 border-t border-border pt-6 text-sm md:flex-row md:justify-between"
+			>
+				{
+					prev ? (
+						<a
+							href={`/${prev.slug}/`}
+							class="text-muted-foreground no-underline transition-colors hover:text-foreground"
+						>
+							← Previous: {prev.title}
+						</a>
+					) : (
+						<span />
+					)
+				}
+				{
+					next ? (
+						<a
+							href={`/${next.slug}/`}
+							class="text-right text-muted-foreground no-underline transition-colors hover:text-foreground"
+						>
+							Next: {next.title} →
+						</a>
+					) : (
+						<span />
+					)
+				}
+			</nav>
+		</article>
+	</main>
+</BaseLayout>

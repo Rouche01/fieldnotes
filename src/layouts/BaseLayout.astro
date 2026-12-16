@@ -1,0 +1,43 @@
+---
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Seo from '../components/Seo.astro';
+import { SITE } from '../lib/site';
+
+interface Props {
+	title: string;
+	description?: string | null;
+	canonicalPath?: string;
+	canonicalUrl?: string | null;
+	ogImage?: string | null;
+	ogType?: 'website' | 'article';
+	active?: 'index' | 'about';
+}
+
+const props = Astro.props;
+---
+
+<!doctype html>
+<html lang={SITE.locale}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+			rel="stylesheet"
+		/>
+		<link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+		<meta name="generator" content={Astro.generator} />
+		<Seo {...props} />
+	</head>
+	<body class="flex min-h-screen flex-col bg-background text-foreground antialiased">
+		<SiteHeader active={props.active ?? 'index'} />
+		<slot />
+		<SiteFooter />
+	</body>
+</html>

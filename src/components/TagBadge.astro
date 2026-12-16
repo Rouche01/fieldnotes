@@ -1,0 +1,22 @@
+---
+interface Props {
+	tag: string;
+	selected?: boolean;
+}
+
+const { tag, selected = false } = Astro.props;
+const href = `/tags/${encodeURIComponent(tag)}/`;
+---
+
+<a
+	href={href}
+	aria-current={selected ? 'page' : undefined}
+	class:list={[
+		'inline-flex rounded-sm font-mono text-xs no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+		selected
+			? 'border border-primary px-2 py-0.5 text-primary'
+			: 'border border-border px-2 py-0.5 text-muted-foreground hover:text-foreground',
+	]}
+>
+	{tag}
+</a>

@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../lib/site';
+---
+
+<BaseLayout
+	title="About"
+	description="A working log of infrastructure decisions, web systems, and small experiments."
+	active="about"
+>
+	<main class="mx-auto w-full max-w-7xl px-6 py-12 md:px-12 md:py-16">
+		<article class="flex max-w-3xl flex-col gap-8">
+			<p class="font-mono text-xs text-muted-foreground">FIELD NOTES / ABOUT</p>
+			<h1 class="text-4xl font-semibold tracking-tight">A working log, kept in public.</h1>
+			<div class="flex flex-col gap-4 text-base leading-7 text-foreground">
+				<p>
+					I keep notes on the systems I build and the decisions I want to remember: infrastructure,
+					web platforms, homelab experiments, and the seams between them. The aim is practical —
+					enough context to reproduce a result, and enough honesty to show where the edges are.
+				</p>
+				<p>
+					Field Notes is for engineers and builders who would rather read a careful note than a hot
+					take. Posts are written from real work, with the useful commands, trade-offs, and failure
+					paths left in.
+				</p>
+			</div>
+			<section>
+				<h2 class="text-xl font-medium">Elsewhere</h2>
+				<ul class="mt-4 flex flex-col">
+					<li class="flex items-center justify-between gap-6 border-t border-border py-4">
+						<a
+							href={SITE.links.home}
+							class="text-sm underline decoration-border underline-offset-4 hover:decoration-foreground"
+						>
+							theemate.com
+						</a>
+						<span class="text-sm text-muted-foreground">Personal site</span>
+					</li>
+					<li class="flex items-center justify-between gap-6 border-t border-border py-4">
+						<a
+							href={SITE.links.github}
+							class="text-sm underline decoration-border underline-offset-4 hover:decoration-foreground"
+						>
+							GitHub (Rouche01)
+						</a>
+						<span class="text-sm text-muted-foreground">Code and experiments</span>
+					</li>
+					<li class="flex items-center justify-between gap-6 border-y border-border py-4">
+						<a
+							href={SITE.links.linkedin}
+							class="text-sm underline decoration-border underline-offset-4 hover:decoration-foreground"
+						>
+							LinkedIn
+						</a>
+						<span class="text-sm text-muted-foreground">Professional profile</span>
+					</li>
+				</ul>
+			</section>
+			<a
+				href="/"
+				class="w-fit text-sm underline decoration-border underline-offset-4 hover:decoration-foreground"
+			>
+				← Return to the index
+			</a>
+		</article>
+	</main>
+</BaseLayout>

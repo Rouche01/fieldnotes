@@ -1,0 +1,41 @@
+---
+import type { FieldNote } from '../lib/types';
+import { formatDate } from '../lib/format';
+import TagBadge from './TagBadge.astro';
+
+interface Props {
+	post: FieldNote;
+	noteNumber: string;
+}
+
+const { post, noteNumber } = Astro.props;
+const date = formatDate(post.published_at);
+---
+
+<article aria-label="post index row" class="grid grid-cols-12 gap-4 border-t border-border py-6">
+	<div class="col-span-2 pt-1 md:col-span-1">
+		<span class="font-mono text-sm text-muted-foreground">{noteNumber}</span>
+	</div>
+	<div class="col-span-10 md:col-span-8">
+		{
+			date && (
+				<time datetime={post.published_at ?? undefined} class="font-mono text-xs text-muted-foreground">
+					{date}
+				</time>
+			)
+		}
+		<h3 class="mt-2 text-lg font-medium text-foreground">
+			<a href={`/${post.slug}/`} class="no-underline hover:text-primary">
+				{post.title}
+			</a>
+		</h3>
+		{
+			post.summary && (
+				<p class="mt-2 text-sm text-muted-foreground">{post.summary}</p>
+			)
+		}
+	</div>
+	<div class="col-span-12 flex flex-wrap content-start gap-2 md:col-span-3 md:pt-1">
+		{post.tags.map((tag) => <TagBadge tag={tag} />)}
+	</div>
+</article>

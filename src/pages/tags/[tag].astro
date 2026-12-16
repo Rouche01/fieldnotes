@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostIndexRow from '../../components/PostIndexRow.astro';
+import TagBadge from '../../components/TagBadge.astro';
+import { getAllPosts, getAllTags, getPostsByTag } from '../../lib/posts';
+import { noteNumberForSlug } from '../../lib/format';
+
+export async function getStaticPaths() {
+	const tags = await getAllTags();
+	return tags.map((tag) => ({ params: { tag } }));
+}
+
+const { tag } = Astro.params;
+if (!tag) throw new Error('Missing tag param');
+
+const all = await getAllPosts();
+const posts = await getPostsByTag(tag);
+const tags = await getAllTags();
+---
+
+<BaseLayout
+	title={`Posts tagged ${tag}`}
+	description={`Field Notes tagged ${tag}.`}
+	canonicalPath={`/tags/${tag}/`}
+	active="index"
+>
+	<main id="index" class="mx-auto w-full max-w-7xl p-6 md:p-12">
+		<div class="mx-auto max-w-4xl">
+			<div class="font-mono text-xs text-muted-foreground">INDEX / TAGS</div>
+			<h1 class="mt-4 text-4xl font-semibold tracking-tight">Posts tagged {tag}</h1>
+			<p class="mt-3 text-base text-muted-foreground">
+				Notes filtered by the <span class="font-mono">{tag}</span> tag.
+			</p>
+
+			<nav aria-label="Tags" class="mt-8 flex flex-wrap items-center gap-2">
+				{tags.map((t) => <TagBadge tag={t} selected={t === tag} />)}
+			</nav>
+
+			<section aria-label={`Posts tagged ${tag}`} class="mt-8 border-b border-border">
+				{
+					posts.length === 0 ? (
+						<p class="py-8 text-muted-foreground">No notes with this tag.</p>
+					) : (
+						posts.map((post) => (
+							<PostIndexRow post={post} noteNumber={noteNumberForSlug(all, post.slug)} />
+						))
+					)
+				}
+			</section>
+
+			<div class="mt-4 flex items-center justify-between gap-4">
+				<a href="/" class="text-sm text-foreground no-underline hover:text-primary">← All notes</a>
+				<p class="text-xs text-muted-foreground">
+					{posts.length} field note{posts.length === 1 ? '' : 's'} in this index.
+				</p>
+			</div>
+		</div>
+	</main>
+</BaseLayout>

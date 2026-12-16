@@ -1,0 +1,28 @@
+---
+interface Props {
+	active?: 'index' | 'about';
+}
+
+const { active = 'index' } = Astro.props;
+const linkClass = (key: 'index' | 'about') =>
+	active === key
+		? 'border-b border-primary pb-1 text-sm text-foreground'
+		: 'pb-1 text-sm text-muted-foreground hover:text-foreground';
+---
+
+<header
+	class="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80"
+>
+	<div
+		class="mx-auto flex h-16 max-w-[90rem] items-center justify-between px-6 md:h-20 md:px-12"
+	>
+		<a href="/" class="flex items-center gap-3 text-foreground no-underline">
+			<span class="border border-border px-2 py-1 font-mono text-xs">FN</span>
+			<span class="text-base font-medium">Field Notes</span>
+		</a>
+		<nav class="flex items-center gap-6 md:gap-8" aria-label="Primary">
+			<a href="/" class={linkClass('index')}>Index</a>
+			<a href="/about/" class={linkClass('about')}>About</a>
+		</nav>
+	</div>
+</header>
