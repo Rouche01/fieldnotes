@@ -19,10 +19,19 @@ const props = Astro.props;
 ---
 
 <!doctype html>
-<html lang={SITE.locale}>
+<html lang={SITE.locale} data-appearance="dark">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<script is:inline>
+			(() => {
+				const key = 'fieldnotes-appearance';
+				const stored = localStorage.getItem(key);
+				// Default dark; only light if the visitor explicitly chose it.
+				const appearance = stored === 'light' ? 'light' : 'dark';
+				document.documentElement.setAttribute('data-appearance', appearance);
+			})();
+		</script>
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
