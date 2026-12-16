@@ -19,7 +19,18 @@ npm install
 npm run dev
 ```
 
-Requires Tailscale for live Directus. Mock/fixture mode and the rest of the pipeline land in the next plan steps.
+Requires Tailscale for live Directus.
+
+```sh
+# Offline scaffold (fixtures; never use in CI)
+npm run build:mock
+
+# Live CMS (Tailscale + DIRECTUS_* in .env)
+npm run materialize
+npm run build
+```
+
+`npm run build` always materializes assets into `public/media/`, builds static HTML, then fails if any Directus/homelab hostname remains in `dist/`.
 
 ### Directus collection (one-time)
 
@@ -36,5 +47,9 @@ Role + read-only build token steps: [`infra/directus/README.md`](infra/directus/
 | Command | Action |
 | --- | --- |
 | `npm run dev` | Dev server |
-| `npm run build` | Production build → `dist/` |
+| `npm run materialize` | Fetch CMS + mirror assets → `public/media/` |
+| `npm run build` | Materialize → static `dist/` → hostname check |
+| `npm run build:mock` | Same with fixtures (`USE_MOCK=1`) |
+| `npm run check:dist` | Fail if Directus/homelab hosts appear in `dist/` |
 | `npm run preview` | Preview `dist/` locally |
+| `npm run setup:directus` | Create `fieldnotes` collection (admin token) |

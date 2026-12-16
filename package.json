@@ -7,12 +7,16 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "materialize": "tsx scripts/materialize-assets.ts",
+    "check:dist": "tsx scripts/check-dist.ts",
+    "build": "tsx scripts/materialize-assets.ts && astro build && tsx scripts/check-dist.ts",
+    "build:mock": "USE_MOCK=1 npm run build",
     "preview": "astro preview",
     "astro": "astro",
     "setup:directus": "tsx scripts/setup-directus.ts"
   },
   "dependencies": {
+    "@directus/sdk": "^27.2.0",
     "astro": "^7.5.2"
   },
   "devDependencies": {

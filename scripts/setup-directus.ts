@@ -11,28 +11,9 @@
  * Do not run from CI. Do not commit tokens.
  */
 
-import { accessSync, constants } from 'node:fs';
+import { bootstrapEnvAndTls } from '../src/lib/tls';
 
-try {
-	accessSync('.env', constants.R_OK);
-	process.loadEnvFile('.env');
-} catch {
-	// Env may already be exported in the shell.
-}
-
-// Prefer trusting Caddy's Local Authority CA (secure):
-//   DIRECTUS_CA_FILE=/path/to/caddy-root.crt
-// That sets NODE_EXTRA_CA_CERTS so Node verifies TLS properly.
-// Fallback for quick Tailnet-only runs (insecure): DIRECTUS_INSECURE_TLS=1
-const caFile = process.env.DIRECTUS_CA_FILE?.trim();
-if (caFile) {
-	process.env.NODE_EXTRA_CA_CERTS = caFile;
-} else if (
-	process.env.DIRECTUS_INSECURE_TLS === '1' ||
-	process.env.DIRECTUS_INSECURE_TLS === 'true'
-) {
-	process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
-}
+bootstrapEnvAndTls();
 
 const COLLECTION = 'fieldnotes';
 
