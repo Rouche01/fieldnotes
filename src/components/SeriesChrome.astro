@@ -1,0 +1,91 @@
+---
+import type { FieldNote } from '../lib/types';
+import {
+	formatSeriesPart,
+	seriesKindLabel,
+	seriesNeighborStrip,
+} from '../lib/series';
+
+interface Props {
+	post: FieldNote;
+	parts: FieldNote[];
+	/** `meta` = header line only; `strip` = capped neighbor list */
+	variant: 'meta' | 'strip';
+}
+
+const { post, parts, variant } = Astro.props;
+const series = post.series;
+const ready = Boolean(series && post.series_part != null && parts.length > 0);
+const kindLabel = series ? seriesKindLabel(series.kind) : null;
+const neighbors = ready ? seriesNeighborStrip(parts, post.slug) : [];
+---
+
+{
+	ready && series && post.series_part != null && variant === 'meta' && (
+		<p class="font-mono text-xs text-muted-foreground">
+			{kindLabel && (
+				<>
+					<span class="uppercase tracking-wide">{kindLabel}</span>
+					{' · '}
+				</>
+			)}
+			SERIES /{' '}
+			<a
+				href={`/series/${series.slug}/`}
+				class="text-muted-foreground no-underline transition-colors hover:text-foreground"
+			>
+				{series.name}
+			</a>
+			{' · '}PART {formatSeriesPart(post.series_part)} OF {formatSeriesPart(parts.length)}
+		</p>
+	)
+}
+
+{
+	ready && series && variant === 'strip' && (
+		<nav aria-label={`${series.name} series`} class="border-y border-border py-4">
+			<p class="font-mono text-xs text-muted-foreground">IN THIS SERIES</p>
+			<ul class="mt-3 flex flex-col gap-2">
+				{neighbors.map((note) => {
+					const current = note.slug === post.slug;
+					return (
+						<li>
+							<a
+								href={`/${note.slug}/`}
+								class:list={[
+									'flex min-w-0 gap-3 text-sm no-underline transition-colors',
+									current
+										? 'font-medium text-foreground'
+										: 'text-muted-foreground hover:text-foreground',
+								]}
+								aria-current={current ? 'page' : undefined}
+							>
+								<span class="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
+									{formatSeriesPart(note.series_part)}
+								</span>
+								<span
+									class:list={[
+										'min-w-0 truncate',
+										current && 'border-b border-primary pb-0.5',
+									]}
+								>
+									{note.title}
+								</span>
+							</a>
+						</li>
+					);
+				})}
+			</ul>
+			{
+				parts.length > neighbors.length && (
+					<a
+						href={`/series/${series.slug}/`}
+						class="mt-3 inline-block text-sm text-muted-foreground no-underline transition-colors hover:text-foreground"
+					>
+						View all {parts.length} parts →
+					</a>
+				)
+			}
+		</nav>
+	)
+}

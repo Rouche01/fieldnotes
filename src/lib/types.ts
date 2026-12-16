@@ -6,6 +6,17 @@ export type DirectusFile = {
 	height?: number | null;
 };
 
+/** How notes in a series are connected — soft label, not separate collections. */
+export type SeriesKind = 'project' | 'experiment' | 'concept';
+
+export type SeriesRef = {
+	id: string;
+	name: string;
+	slug: string;
+	description: string | null;
+	kind: SeriesKind | null;
+};
+
 export type FieldNote = {
 	id: string;
 	title: string;
@@ -18,6 +29,9 @@ export type FieldNote = {
 	/** Local site path after materialize, e.g. `/media/abc.jpg`, or null */
 	cover_image: string | null;
 	canonical_url: string | null;
+	series: SeriesRef | null;
+	/** 1-based order within series */
+	series_part: number | null;
 };
 
 /** Raw shape from Directus before asset rewriting */
@@ -32,4 +46,6 @@ export type FieldNoteRaw = {
 	tags: string[] | string | null;
 	cover_image: string | DirectusFile | null;
 	canonical_url: string | null;
+	series: SeriesRef | string | null;
+	series_part: number | null;
 };

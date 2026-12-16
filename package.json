@@ -14,6 +14,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "setup:directus": "tsx scripts/setup-directus.ts",
+    "setup:series": "tsx scripts/setup-series.ts",
+    "seed:voltmem-series": "tsx scripts/seed-voltmem-series.ts",
     "import:devto": "tsx scripts/import-devto.ts"
   },
   "dependencies": {

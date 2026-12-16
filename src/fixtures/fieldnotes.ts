@@ -25,6 +25,8 @@ So the site can build without Tailscale or Directus during local scaffolding.
 		tags: ['meta', 'astro'],
 		cover_image: '/media/mock-cover.svg',
 		canonical_url: null,
+		series: null,
+		series_part: null,
 	},
 	{
 		id: 'mock-2',
@@ -42,6 +44,8 @@ If the homelab is offline, the last good deploy keeps serving.
 		tags: ['homelab', 'cloudflare'],
 		cover_image: null,
 		canonical_url: null,
+		series: null,
+		series_part: null,
 	},
 	{
 		id: 'mock-3',
@@ -57,5 +61,7 @@ If the homelab is offline, the last good deploy keeps serving.
 		tags: ['astro', 'rss'],
 		cover_image: null,
 		canonical_url: 'https://fieldnotes.theemate.com/tags-and-rss/',
+		series: null,
+		series_part: null,
 	},
 ];

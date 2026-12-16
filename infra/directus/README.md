@@ -16,6 +16,27 @@ Field Notes uses the **same Directus instance as creatuuls-lp** (`https://direct
 | `tags` | JSON / tags UI | Array of strings |
 | `cover_image` | file (image) | Optional; mirrored at build. Target **1000×420** (DEV.to cover ratio) for a uniform post header |)
 | `canonical_url` | string | Optional absolute canonical |
+| `series` | M2O → `series` | Optional series membership |
+| `series_part` | integer | 1-based order within the series |
+
+### `series` collection
+
+One collection for every arc — a **project**, **experiment**, or **concept** (optional `kind` label). Not separate types.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | UUID (PK) | Auto |
+| `name` | string, required | Display name |
+| `slug` | string, unique | URL `/series/<slug>/` |
+| `description` | text | Optional series-page blurb |
+| `kind` | `project` \| `experiment` \| `concept` | Optional |
+
+```bash
+DIRECTUS_INSECURE_TLS=1 npm run setup:series
+DIRECTUS_INSECURE_TLS=1 npm run seed:voltmem-series   # example arc
+```
+
+Grant **`blog-build` read** on `series` as well as `fieldnotes`.
 
 ## 1. Run the setup script (once, idempotent)
 
@@ -92,11 +113,12 @@ Prefer a dedicated role so CI cannot write CMS data.
 | Collection | Create | Read | Update | Delete | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `fieldnotes` | none | **All** (or All items) | none | none | Build reads published posts; filtering by status happens in Astro |
+| `series` | none | **All** | none | none | Nested on notes + `/series/<slug>/` pages |
 | `directus_files` | none | **All** | none | none | Cover images + any `/assets/` files referenced in bodies |
 
 Leave all other collections at **No access**.
 
-Exact UI labels vary slightly by Directus version; the rule is: **read-only on `fieldnotes` + `directus_files` only**.
+Exact UI labels vary slightly by Directus version; the rule is: **read-only on `fieldnotes` + `series` + `directus_files`**.
 
 ## 3. Create a static token for builds
 

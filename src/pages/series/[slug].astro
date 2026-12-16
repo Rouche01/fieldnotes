@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostIndexRow from '../../components/PostIndexRow.astro';
+import { getAllPosts } from '../../lib/posts';
+import {
+	formatSeriesPart,
+	getAllSeries,
+	getSeriesParts,
+	seriesKindLabel,
+} from '../../lib/series';
+import { noteNumber } from '../../lib/format';
+
+export async function getStaticPaths() {
+	const posts = await getAllPosts();
+	return getAllSeries(posts).map((series) => ({
+		params: { slug: series.slug },
+		props: {
+			series,
+			parts: getSeriesParts(posts, series.slug),
+			all: posts,
+		},
+	}));
+}
+
+interface Props {
+	series: Awaited<ReturnType<typeof getAllSeries>>[number];
+	parts: Awaited<ReturnType<typeof getSeriesParts>>;
+	all: Awaited<ReturnType<typeof getAllPosts>>;
+}
+
+const { series, parts, all } = Astro.props;
+const kind = seriesKindLabel(series.kind);
+const description =
+	series.description?.trim() ||
+	`${parts.length} field note${parts.length === 1 ? '' : 's'} in ${series.name}.`;
+---
+
+<BaseLayout
+	title={`${series.name} · Field Notes`}
+	description={description}
+	canonicalPath={`/series/${series.slug}/`}
+	active="index"
+>
+	<main class="mx-auto w-full max-w-7xl px-6 pb-20 md:px-12 md:pb-28">
+		<section class="py-10 md:py-12">
+			<p class="font-mono text-xs text-muted-foreground">
+				{kind ? `${kind.toUpperCase()} · ` : ''}SERIES
+			</p>
+			<h1 class="mt-4 text-4xl font-semibold tracking-tight text-foreground md:text-5xl">
+				{series.name}
+			</h1>
+			{
+				series.description?.trim() && (
+					<p class="mt-4 max-w-3xl text-base text-muted-foreground md:text-lg">
+						{series.description.trim()}
+					</p>
+				)
+			}
+			<p class="mt-4 font-mono text-xs text-muted-foreground">
+				{parts.length} PART{parts.length === 1 ? '' : 'S'}
+			</p>
+		</section>
+
+		<section aria-label={`${series.name} parts`}>
+			{
+				parts.map((post) => {
+					const globalIndex = all.findIndex((p) => p.slug === post.slug);
+					const fallback = formatSeriesPart(post.series_part) || '—';
+					return (
+						<PostIndexRow
+							post={post}
+							noteNumber={globalIndex >= 0 ? noteNumber(all, globalIndex) : fallback}
+						/>
+					);
+				})
+			}
+		</section>
+
+		<p class="mt-10">
+			<a
+				href="/"
+				class="text-sm text-muted-foreground no-underline transition-colors hover:text-foreground"
+			>
+				← All notes
+			</a>
+		</p>
+	</main>
+</BaseLayout>

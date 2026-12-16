@@ -19,6 +19,12 @@ const FIELDS = [
 	'cover_image.filename_download',
 	'cover_image.type',
 	'canonical_url',
+	'series.id',
+	'series.name',
+	'series.slug',
+	'series.description',
+	'series.kind',
+	'series_part',
 ] as const;
 
 function client() {

@@ -9,6 +9,7 @@ import {
 } from './assets';
 import { getDirectusConfig, useMock } from './config';
 import { coverImageId, fetchPublishedFieldNotes, normalizeTags } from './directus';
+import { normalizeSeries } from './series';
 import type { FieldNote, FieldNoteRaw } from './types';
 import { mockFieldNotes } from '../fixtures/fieldnotes';
 import { bootstrapEnvAndTls } from './tls';
@@ -56,6 +57,11 @@ async function materializeRawNotes(raw: FieldNoteRaw[]): Promise<FieldNote[]> {
 			tags: normalizeTags(note.tags),
 			cover_image: coverLocal,
 			canonical_url: note.canonical_url,
+			series: normalizeSeries(note.series),
+			series_part:
+				typeof note.series_part === 'number' && Number.isFinite(note.series_part)
+					? note.series_part
+					: null,
 		} satisfies FieldNote;
 	});
 }
