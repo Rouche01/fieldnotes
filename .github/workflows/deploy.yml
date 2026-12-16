@@ -1,0 +1,126 @@
+# Build + deploy Field Notes to Cloudflare Pages
+#
+# Triggers:
+# - push to main
+# - Directus Flow → repository_dispatch (content changes; see infra/directus/REBUILD-FLOW.md)
+# - workflow_dispatch (manual)
+#
+# Always joins Tailscale so the Astro build can fetch Directus over the Tailnet.
+
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [directus-publish]
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: Why this rebuild was requested
+        required: false
+        default: manual
+
+concurrency:
+  group: build-deploy-fieldnotes
+  cancel-in-progress: true
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Log trigger
+        env:
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+          PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+          REASON: ${{ inputs.reason }}
+        run: |
+          echo "event=$EVENT action=$ACTION ref=$REF sha=$SHA reason=$REASON"
+          echo "payload=$PAYLOAD"
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Connect Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+          # Tailscale IP of ThinkPad (tag:cms). MagicDNS / split DNS often fails on GHA runners.
+          ping: ${{ vars.CMS_TAILSCALE_IP || '100.123.154.59' }}
+
+      # Caddy needs SNI host directus.hsv; GHA runners often cannot resolve *.hsv via Tailscale DNS.
+      - name: Map CMS hostname to Tailscale IP
+        env:
+          CMS_TAILSCALE_IP: ${{ vars.CMS_TAILSCALE_IP || '100.123.154.59' }}
+          CMS_HOST: directus.hsv
+        run: |
+          set -euo pipefail
+          echo "$CMS_TAILSCALE_IP $CMS_HOST" | sudo tee -a /etc/hosts
+          getent hosts "$CMS_HOST"
+
+      - name: Prove CMS reachable over Tailnet
+        env:
+          DIRECTUS_URL: ${{ vars.DIRECTUS_URL || 'https://directus.hsv' }}
+        run: |
+          set -euo pipefail
+          echo "Pinging CMS at $DIRECTUS_URL/server/ping"
+          # -k: Caddy Local Authority is not in the runner trust store
+          if ! curl -fsSk --connect-timeout 10 --max-time 30 \
+            "$DIRECTUS_URL/server/ping"; then
+            echo "::error::CMS unreachable over Tailscale. Check ACL tag:ci → tag:cms:443. See infra/directus/CI-TAILSCALE.md"
+            exit 1
+          fi
+          echo
+          echo "CMS OK over Tailscale"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Astro (fetch CMS over Tailscale)
+        env:
+          DIRECTUS_URL: ${{ vars.DIRECTUS_URL || 'https://directus.hsv' }}
+          DIRECTUS_TOKEN: ${{ secrets.DIRECTUS_TOKEN }}
+          # Match local .env — Node cannot verify Caddy Local Authority without the root CA
+          DIRECTUS_INSECURE_TLS: "1"
+        run: |
+          set -euo pipefail
+          if [ -z "${DIRECTUS_TOKEN:-}" ]; then
+            echo "::error::Missing secret DIRECTUS_TOKEN (Directus static token with read on fieldnotes + series + files)"
+            exit 1
+          fi
+          npm run build
+
+      - name: Sanity-check build output
+        run: |
+          set -euo pipefail
+          test -d dist
+          test -f dist/index.html
+          echo "dist size:"
+          du -sh dist
+
+      - name: Upload site artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fieldnotes-site
+          path: dist
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=${{ vars.CF_PAGES_PROJECT || 'fieldnotes' }}

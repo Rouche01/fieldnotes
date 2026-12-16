@@ -38,6 +38,8 @@ Creates the `fieldnotes` collection on the shared creatuuls Directus (idempotent
 
 ```sh
 npm run setup:directus
+npm run setup:series          # series collection + note fields
+npm run seed:voltmem-series   # optional example arc
 ```
 
 Role + read-only build token steps: [`infra/directus/README.md`](infra/directus/README.md).
@@ -53,3 +55,46 @@ Role + read-only build token steps: [`infra/directus/README.md`](infra/directus/
 | `npm run check:dist` | Fail if Directus/homelab hosts appear in `dist/` |
 | `npm run preview` | Preview `dist/` locally |
 | `npm run setup:directus` | Create `fieldnotes` collection (admin token) |
+| `npm run setup:series` | Create `series` + note membership fields |
+| `npm run seed:voltmem-series` | Upsert VoltMem series parts |
+| `npm run import:devto` | Import DEV.to posts into Directus |
+
+## Deploy checklist (hand)
+
+Do these once (or when rotating credentials). Details: [`infra/directus/CI-TAILSCALE.md`](infra/directus/CI-TAILSCALE.md), [`infra/directus/REBUILD-FLOW.md`](infra/directus/REBUILD-FLOW.md).
+
+### 1. GitHub secrets & variables (`Rouche01/fieldnotes`)
+
+| Secret | Purpose |
+| --- | --- |
+| `TS_OAUTH_CLIENT_ID` | Tailscale OAuth (reuse creatuuls if shared) |
+| `TS_OAUTH_SECRET` | Tailscale OAuth secret |
+| `DIRECTUS_TOKEN` | Directus `blog-build` read token |
+| `CLOUDFLARE_API_TOKEN` | Pages deploy |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account |
+
+| Variable (optional) | Default |
+| --- | --- |
+| `CMS_TAILSCALE_IP` | `100.123.154.59` |
+| `DIRECTUS_URL` | `https://directus.hsv` |
+| `CF_PAGES_PROJECT` | `fieldnotes` |
+
+### 2. Directus `blog-build` role
+
+Read-only on **`fieldnotes`**, **`series`**, and **`directus_files`**. See [`infra/directus/README.md`](infra/directus/README.md).
+
+### 3. Cloudflare Pages
+
+1. Create Pages project **`fieldnotes`** (direct upload / Wrangler; CI deploys `dist/`)
+2. Custom domain: `fieldnotes.theemate.com`
+3. DNS (theemate.com zone): CNAME → the Pages hostname Cloudflare shows
+
+### 4. Directus → rebuild Flow
+
+Create the Flow in Studio for collections `fieldnotes` + `series` with `event_type: directus-publish`. JSON body and env allow-list: [`infra/directus/REBUILD-FLOW.md`](infra/directus/REBUILD-FLOW.md).
+
+### 5. Smoke
+
+1. Actions → **Build and deploy** → Run workflow
+2. Confirm Tailscale ping → build → Pages URL
+3. Edit a note in Directus → Flow should start another run
