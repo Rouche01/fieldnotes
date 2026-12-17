@@ -101,6 +101,17 @@ Beacon lives in [`src/lib/analytics.ts`](src/lib/analytics.ts) + [`src/component
 
 If Pages Metrics auto-inject works for your project, you can still keep the manual beacon for Direct Upload reliability, or clear the token and rely on injection only — do not double-load both.
 
+### 3c. Search Console (hand checklist)
+
+Not required for crawling, but needed to submit the sitemap and watch coverage/indexing.
+
+1. [Google Search Console](https://search.google.com/search-console) → add a property for `https://fieldnotes.theemate.com` (URL-prefix) or a domain property for `theemate.com`
+2. Verify ownership (DNS TXT on `theemate.com`, HTML meta tag, or Cloudflare — pick one)
+3. Sitemaps → submit `https://fieldnotes.theemate.com/sitemap-index.xml`
+4. Optional: [Bing Webmaster Tools](https://www.bing.com/webmasters) → add the same site → import from Google or submit the same sitemap
+
+Canonical host is apex `fieldnotes.theemate.com` ([`SITE.url`](src/lib/site.ts)). Prefer that property over `www`.
+
 ### 4. Directus → rebuild Flow
 
 Create the Flow in Studio for collections `fieldnotes` + `series` with `event_type: directus-publish`. JSON body and env allow-list: [`infra/directus/REBUILD-FLOW.md`](infra/directus/REBUILD-FLOW.md).
