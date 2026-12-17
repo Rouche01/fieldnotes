@@ -1,0 +1,131 @@
+/**
+ * Shared Directus REST helpers for one-off scripts (import, publish draft).
+ * Requires DIRECTUS_URL + DIRECTUS_TOKEN; call bootstrapEnvAndTls() before use.
+ */
+
+export const FIELDNOTES_COLLECTION = 'fieldnotes';
+
+export type FieldNoteRef = {
+	id: string;
+	slug: string;
+};
+
+export function isDryRun(): boolean {
+	return process.env.DRY_RUN === '1' || process.env.DRY_RUN === 'true';
+}
+
+export function requireEnv(name: string): string {
+	const value = process.env[name]?.trim();
+	if (!value) throw new Error(`Missing required env var ${name}`);
+	return value;
+}
+
+export function directusBaseUrl(): string {
+	return requireEnv('DIRECTUS_URL').replace(/\/$/, '');
+}
+
+function authHeaders(json = true): HeadersInit {
+	const headers: Record<string, string> = {
+		Authorization: `Bearer ${requireEnv('DIRECTUS_TOKEN')}`,
+	};
+	if (json) headers['Content-Type'] = 'application/json';
+	return headers;
+}
+
+export async function directusApi<T = unknown>(
+	method: string,
+	path: string,
+	body?: unknown,
+): Promise<{ ok: boolean; status: number; data: T | null; raw: unknown }> {
+	let res: Response;
+	try {
+		res = await fetch(`${directusBaseUrl()}${path}`, {
+			method,
+			headers: authHeaders(body !== undefined),
+			body: body === undefined ? undefined : JSON.stringify(body),
+		});
+	} catch (err) {
+		const message = err instanceof Error ? err.message : String(err);
+		throw new Error(`Request ${method} ${path} failed — ${message}`, {
+			cause: err,
+		});
+	}
+
+	const text = await res.text();
+	let raw: unknown = null;
+	if (text) {
+		try {
+			raw = JSON.parse(text);
+		} catch {
+			raw = text;
+		}
+	}
+	const data =
+		raw && typeof raw === 'object' && raw !== null && 'data' in raw
+			? ((raw as { data: T }).data ?? null)
+			: null;
+	return { ok: res.ok, status: res.status, data, raw };
+}
+
+export function directusFail(action: string, status: number, raw: unknown): never {
+	throw new Error(
+		`${action} failed (${status}): ${typeof raw === 'string' ? raw : JSON.stringify(raw, null, 2)}`,
+	);
+}
+
+export async function findFieldNoteBySlug(slug: string): Promise<FieldNoteRef | null> {
+	const qs = new URLSearchParams({
+		'filter[slug][_eq]': slug,
+		fields: 'id,slug',
+		limit: '1',
+	});
+	const res = await directusApi<FieldNoteRef[]>(
+		'GET',
+		`/items/${FIELDNOTES_COLLECTION}?${qs}`,
+	);
+	if (!res.ok) {
+		directusFail(`GET fieldnotes by slug=${slug}`, res.status, res.raw);
+	}
+	return res.data?.[0] ?? null;
+}
+
+/** Import a remote file into directus_files. Returns file id or null on failure. */
+export async function importFileFromUrl(
+	url: string,
+	title: string,
+): Promise<string | null> {
+	const res = await directusApi<{ id: string }>('POST', '/files/import', {
+		url,
+		data: {
+			title: title.slice(0, 255),
+		},
+	});
+	if (!res.ok) {
+		console.warn(`  file import failed (${res.status}) — continuing without file`);
+		return null;
+	}
+	return res.data?.id ?? null;
+}
+
+export async function upsertFieldNote(
+	payload: Record<string, unknown>,
+): Promise<'created' | 'updated'> {
+	const slug = String(payload.slug ?? '').trim();
+	if (!slug) throw new Error('upsertFieldNote: payload.slug is required');
+
+	const existing = await findFieldNoteBySlug(slug);
+	if (existing) {
+		const res = await directusApi(
+			'PATCH',
+			`/items/${FIELDNOTES_COLLECTION}/${existing.id}`,
+			payload,
+		);
+		if (!res.ok) {
+			directusFail(`PATCH fieldnotes/${existing.id}`, res.status, res.raw);
+		}
+		return 'updated';
+	}
+	const res = await directusApi('POST', `/items/${FIELDNOTES_COLLECTION}`, payload);
+	if (!res.ok) directusFail('POST fieldnotes', res.status, res.raw);
+	return 'created';
+}
