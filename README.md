@@ -98,3 +98,9 @@ Create the Flow in Studio for collections `fieldnotes` + `series` with `event_ty
 1. Actions → **Build and deploy** → Run workflow
 2. Confirm Tailscale ping → build → Pages URL
 3. Edit a note in Directus → Flow should start another run
+
+### 6. Giscus comments (post pages)
+
+Comments use GitHub Discussions via Giscus. Config lives in [`src/lib/giscus.ts`](src/lib/giscus.ts) (public IDs — not secrets).
+
+Hand setup (once): enable Discussions on `Rouche01/fieldnotes`, install the [Giscus app](https://github.com/apps/giscus), create category **Blog Comments**, confirm IDs at [giscus.app](https://giscus.app).
