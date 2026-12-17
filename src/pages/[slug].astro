@@ -54,6 +54,7 @@ const pageUrl = absoluteUrl(canonicalPath);
 	canonicalUrl={post.canonical_url}
 	ogImage={post.cover_image}
 	ogType="article"
+	publishedAt={post.published_at}
 	jsonLd={blogPostingJsonLd({
 		title: post.title,
 		description: post.summary?.trim() || post.title,

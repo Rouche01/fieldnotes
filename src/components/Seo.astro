@@ -8,6 +8,10 @@ interface Props {
 	canonicalUrl?: string | null;
 	ogImage?: string | null;
 	ogType?: 'website' | 'article';
+	/** ISO datetime for articles (`article:published_time`) */
+	publishedAt?: string | null;
+	/** ISO datetime when tracked (`article:modified_time`) */
+	modifiedAt?: string | null;
 	/** Optional schema.org JSON-LD object(s) */
 	jsonLd?: Record<string, unknown> | Record<string, unknown>[] | null;
 }
@@ -19,6 +23,8 @@ const {
 	canonicalUrl,
 	ogImage,
 	ogType = 'website',
+	publishedAt = null,
+	modifiedAt = null,
 	jsonLd = null,
 } = Astro.props;
 
@@ -46,6 +52,16 @@ const jsonLdBlocks = jsonLd
 <meta property="og:type" content={ogType} />
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={image} />
+{
+	ogType === 'article' && publishedAt ? (
+		<meta property="article:published_time" content={publishedAt} />
+	) : null
+}
+{
+	ogType === 'article' && modifiedAt ? (
+		<meta property="article:modified_time" content={modifiedAt} />
+	) : null
+}
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={fullTitle} />
 <meta name="twitter:description" content={desc} />
