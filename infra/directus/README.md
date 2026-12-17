@@ -15,7 +15,7 @@ Field Notes uses the **same Directus instance as creatuuls-lp** (`https://<cms-h
 | `body` | Markdown (long text) | |
 | `tags` | JSON / tags UI | Array of strings |
 | `cover_image` | file (image) | Optional; mirrored at build. Target **1000×420** (DEV.to cover ratio) for a uniform post header |)
-| `canonical_url` | string | Optional absolute canonical |
+| `canonical_url` | string | Optional **external** preferred URL only; leave empty so the site self-canonicalizes to `fieldnotes.theemate.com/<slug>/` |
 | `series` | M2O → `series` | Optional series membership |
 | `series_part` | integer | 1-based order within the series |
 
@@ -141,9 +141,22 @@ curl -fsSk -H "Authorization: Bearer $DIRECTUS_TOKEN" \
 
 Expect `pong` / JSON. A 401/403 means the token or permissions are wrong.
 
-## Import from DEV.to
+## Canonicals (Field Notes first)
 
-One-off (idempotent) import of published posts from [dev.to/rouche01](https://dev.to/rouche01) into `fieldnotes`. Sets `canonical_url` to the DEV.to article URL. Re-run updates existing rows matched by `slug`.
+Leave `canonical_url` empty for normal posts. Seo then emits `https://fieldnotes.theemate.com/<slug>/`.
+
+When cross-posting **to** DEV.to, set the **DEV article’s** canonical URL field to the Field Notes URL (done on DEV, not in Directus).
+
+Clear leftover DEV imports that still store a `dev.to` canonical:
+
+```bash
+DRY_RUN=1 DIRECTUS_INSECURE_TLS=1 npm run clear:dev-canonicals
+DIRECTUS_INSECURE_TLS=1 npm run clear:dev-canonicals
+```
+
+## Import from DEV.to (legacy)
+
+One-off (idempotent) import from [dev.to/rouche01](https://dev.to/rouche01). Leaves `canonical_url` null (self-canonical on Field Notes). Re-run updates existing rows matched by `slug`.
 
 ```bash
 # Preview only

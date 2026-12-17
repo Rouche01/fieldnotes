@@ -2,7 +2,8 @@
  * Import published DEV.to posts into Directus `fieldnotes`.
  *
  * - Username: rouche01 (override with DEVTO_USERNAME)
- * - canonical_url: always the DEV.to article URL
+ * - canonical_url: left null so Field Notes self-canonicalizes
+ *   (prefer publishing on FN first; set DEV’s canonical to FN when cross-posting)
  * - Idempotent: match on slug, create or update
  * - Cover images: imported into Directus files when present
  *
@@ -193,7 +194,7 @@ async function upsertNote(payload: {
 	summary: string;
 	body: string;
 	tags: string[];
-	canonical_url: string;
+	canonical_url: string | null;
 	cover_image: string | null;
 }): Promise<'created' | 'updated'> {
 	const existing = await findBySlug(payload.slug);
@@ -233,13 +234,14 @@ async function main(): Promise<void> {
 				: [];
 		const summary = (full.description ?? '').trim();
 		const body = (full.body_markdown ?? '').trim();
-		const canonical_url = full.url; // always the DEV.to article URL
+		// Self-canonical on Field Notes — do not point at DEV.
+		const canonical_url = null;
 		const published_at = full.published_at;
 		const coverUrl = full.cover_image;
 
 		console.log(`\n• ${slug}`);
 		console.log(`  title: ${full.title}`);
-		console.log(`  canonical: ${canonical_url}`);
+		console.log(`  canonical: (self / Field Notes)`);
 
 		if (isEmbedOnlyBody(body)) {
 			console.log('  skip — embed-only cross-post (not a unique Field Note)');
