@@ -44,6 +44,19 @@ npm run seed:voltmem-series   # optional example arc
 
 Role + read-only build token steps: [`infra/directus/README.md`](infra/directus/README.md).
 
+### Writing posts (drafts → Directus)
+
+Work in Cursor on gitignored files under [`drafts/`](drafts/) — copy [`drafts/_template.md`](drafts/_template.md) and see [`drafts/README.md`](drafts/README.md) for frontmatter fields.
+
+Publish uses a **write/admin** `DIRECTUS_TOKEN` in `.env` (not the read-only CI token). Tailscale must reach Directus.
+
+```sh
+DRY_RUN=1 npm run publish:draft -- drafts/my-post.md
+npm run publish:draft -- drafts/my-post.md
+```
+
+Set `status: published` and `published_at` when the note should appear on the site. The Directus rebuild Flow deploys to Cloudflare Pages.
+
 ## Commands
 
 | Command | Action |
@@ -58,6 +71,7 @@ Role + read-only build token steps: [`infra/directus/README.md`](infra/directus/
 | `npm run setup:series` | Create `series` + note membership fields |
 | `npm run seed:voltmem-series` | Upsert VoltMem series parts |
 | `npm run import:devto` | Import DEV.to posts into Directus |
+| `npm run publish:draft` | Upsert a local `drafts/*.md` file into Directus (admin token; see `drafts/`) |
 
 ## Deploy checklist (hand)
 
