@@ -73,11 +73,11 @@ Do these once (or when rotating credentials). Details: [`infra/directus/CI-TAILS
 | `CLOUDFLARE_API_TOKEN` | Pages deploy |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account |
 
-| Variable (optional) | Default |
-| --- | --- |
-| `CMS_TAILSCALE_IP` | `100.123.154.59` |
-| `DIRECTUS_URL` | `https://directus.hsv` |
-| `CF_PAGES_PROJECT` | `fieldnotes` |
+| Variable | Required | Notes |
+| --- | --- | --- |
+| `CMS_TAILSCALE_IP` | yes | Tailscale IP of the CMS host |
+| `DIRECTUS_URL` | yes | `https://<cms-hostname>` (Caddy on the Tailnet) |
+| `CF_PAGES_PROJECT` | no | Defaults to `fieldnotes` |
 
 ### 2. Directus `blog-build` role
 

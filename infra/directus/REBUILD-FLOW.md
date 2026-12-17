@@ -10,7 +10,7 @@ Use a **dedicated** PAT for Field Notes — do not reuse creatuuls `GITHUB_REPO_
 
 Fine-grained PAT (or classic `repo`) that can dispatch workflows on `Rouche01/fieldnotes` only.
 
-On the ThinkPad Directus host `.env` (do not commit):
+On the Directus host `.env` (do not commit):
 
 ```env
 # Field Notes only (separate from creatuuls GITHUB_REPO_DISPATCH_TOKEN)
@@ -25,7 +25,7 @@ Those vars must also be **passed into the container** via `docker-compose.yml` `
 After changing compose or `.env`:
 
 ```bash
-cd /opt/creatuuls-directus
+cd /path/to/directus   # your Directus compose project on the CMS host
 docker compose up -d
 docker compose exec directus env | grep GITHUB_FIELDNOTES
 ```

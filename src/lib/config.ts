@@ -27,7 +27,14 @@ export function getDirectusConfig(): { url: string; token: string } {
 
 /** Hostnames that must never appear in dist/ (homelab / Directus). */
 export function forbiddenHostnames(): string[] {
-	const hosts = new Set<string>(['directus.hsv', 'home-box', 'home-thinkpad']);
+	const hosts = new Set<string>();
+	const extra = readEnv('FORBIDDEN_HOSTNAMES');
+	if (extra) {
+		for (const part of extra.split(',')) {
+			const host = part.trim().toLowerCase();
+			if (host) hosts.add(host);
+		}
+	}
 	try {
 		const { url } = getDirectusConfig();
 		const parsed = new URL(url);

@@ -68,7 +68,7 @@ function formatFetchError(err: unknown): string {
 			`Node does not trust Caddy's Local Authority (curl may still work via Keychain).\n` +
 			`Preferred (verified TLS): point at the Caddy root CA, then re-run:\n` +
 			`  DIRECTUS_CA_FILE=/path/to/caddy-root.crt npm run setup:directus\n` +
-			`See infra/directus/README.md for where to copy the CA from the ThinkPad.\n` +
+			`See infra/directus/README.md for where to copy the CA from the CMS host.\n` +
 			`Fallback (skips verification): DIRECTUS_INSECURE_TLS=1 npm run setup:directus`
 		);
 	}

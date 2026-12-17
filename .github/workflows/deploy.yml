@@ -51,24 +51,29 @@ jobs:
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           tags: tag:ci
-          # Tailscale IP of ThinkPad (tag:cms). MagicDNS / split DNS often fails on GHA runners.
-          ping: ${{ vars.CMS_TAILSCALE_IP || '100.123.154.59' }}
+          # Tailscale IP of the CMS host (tag:cms). Set repo variable CMS_TAILSCALE_IP.
+          # MagicDNS / split DNS often fails on GHA runners.
+          ping: ${{ vars.CMS_TAILSCALE_IP }}
 
-      # Caddy needs SNI host directus.hsv; GHA runners often cannot resolve *.hsv via Tailscale DNS.
+      # Caddy needs the CMS hostname for SNI; GHA runners often cannot resolve private DNS.
       - name: Map CMS hostname to Tailscale IP
         env:
-          CMS_TAILSCALE_IP: ${{ vars.CMS_TAILSCALE_IP || '100.123.154.59' }}
-          CMS_HOST: directus.hsv
+          CMS_TAILSCALE_IP: ${{ vars.CMS_TAILSCALE_IP }}
+          DIRECTUS_URL: ${{ vars.DIRECTUS_URL }}
         run: |
           set -euo pipefail
+          : "${CMS_TAILSCALE_IP:?Set repo variable CMS_TAILSCALE_IP (Tailscale IP of the CMS host)}"
+          : "${DIRECTUS_URL:?Set repo variable DIRECTUS_URL (https://<cms-hostname>)}"
+          CMS_HOST="$(node -e 'console.log(new URL(process.env.DIRECTUS_URL).hostname)')"
           echo "$CMS_TAILSCALE_IP $CMS_HOST" | sudo tee -a /etc/hosts
           getent hosts "$CMS_HOST"
 
       - name: Prove CMS reachable over Tailnet
         env:
-          DIRECTUS_URL: ${{ vars.DIRECTUS_URL || 'https://directus.hsv' }}
+          DIRECTUS_URL: ${{ vars.DIRECTUS_URL }}
         run: |
           set -euo pipefail
+          : "${DIRECTUS_URL:?Set repo variable DIRECTUS_URL}"
           echo "Pinging CMS at $DIRECTUS_URL/server/ping"
           # -k: Caddy Local Authority is not in the runner trust store
           if ! curl -fsSk --connect-timeout 10 --max-time 30 \
@@ -90,12 +95,13 @@ jobs:
 
       - name: Build Astro (fetch CMS over Tailscale)
         env:
-          DIRECTUS_URL: ${{ vars.DIRECTUS_URL || 'https://directus.hsv' }}
+          DIRECTUS_URL: ${{ vars.DIRECTUS_URL }}
           DIRECTUS_TOKEN: ${{ secrets.DIRECTUS_TOKEN }}
           # Match local .env — Node cannot verify Caddy Local Authority without the root CA
           DIRECTUS_INSECURE_TLS: "1"
         run: |
           set -euo pipefail
+          : "${DIRECTUS_URL:?Set repo variable DIRECTUS_URL}"
           if [ -z "${DIRECTUS_TOKEN:-}" ]; then
             echo "::error::Missing secret DIRECTUS_TOKEN (Directus static token with read on fieldnotes + series + files)"
             exit 1

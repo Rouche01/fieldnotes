@@ -1,6 +1,6 @@
 # Directus — Field Notes collection
 
-Field Notes uses the **same Directus instance as creatuuls-lp** (`https://directus.hsv` over Tailscale / Caddy). Content lives in a separate collection: **`fieldnotes`**. Do not modify the creatuuls `posts` collection.
+Field Notes uses the **same Directus instance as creatuuls-lp** (`https://<cms-hostname>` over Tailscale / Caddy). Content lives in a separate collection: **`fieldnotes`**. Do not modify the creatuuls `posts` collection.
 
 ## Collection schema
 
@@ -47,7 +47,7 @@ On Tailscale:
 ```bash
 cd /path/to/fieldnotes
 cp .env.example .env
-# DIRECTUS_URL=https://directus.hsv
+# DIRECTUS_URL=https://<cms-hostname>
 # DIRECTUS_TOKEN=<admin-user-static-token>   # NOT the blog-build / CMS_TOKEN
 ```
 
@@ -63,11 +63,11 @@ Safe to re-run: existing collection/fields/relation are skipped. You do **not** 
 
 ### TLS: trust Caddy (preferred) vs skip verify (fallback)
 
-`https://directus.hsv` is terminated by Caddy with a **Caddy Local Authority** cert. macOS `curl` often trusts it via Keychain; **Node does not** unless you give it the CA.
+`https://<cms-hostname>` is terminated by Caddy with a **Caddy Local Authority** cert. macOS `curl` often trusts it via Keychain; **Node does not** unless you give it the CA.
 
 **Preferred — verified TLS** (`NODE_EXTRA_CA_CERTS` via `DIRECTUS_CA_FILE`):
 
-1. On the ThinkPad, copy the local root CA (path varies by Caddy install; common locations):
+1. On the CMS host, copy the local root CA (path varies by Caddy install; common locations):
 
    ```bash
    # typical user/data dirs — pick the one that exists
