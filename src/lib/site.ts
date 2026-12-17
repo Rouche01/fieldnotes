@@ -5,6 +5,8 @@ export const SITE = {
 		'Working notes from building, breaking, and understanding systems — written while they’re still warm.',
 	url: 'https://fieldnotes.theemate.com',
 	locale: 'en',
+	/** Default share card when a page has no cover (`public/og-default.jpg`). */
+	defaultOgImage: '/og-default.jpg',
 	links: {
 		home: 'https://theemate.com/',
 		github: 'https://github.com/Rouche01',

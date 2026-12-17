@@ -3,12 +3,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PostIndexRow from '../components/PostIndexRow.astro';
 import { getAllPosts } from '../lib/posts';
 import { noteNumber } from '../lib/format';
+import { websiteJsonLd } from '../lib/jsonld';
 import { SITE } from '../lib/site';
 
 const posts = await getAllPosts();
 ---
 
-<BaseLayout title={SITE.name} description={SITE.description} active="index">
+<BaseLayout
+	title={SITE.name}
+	description={SITE.description}
+	jsonLd={websiteJsonLd()}
+	active="index"
+>
 	<main id="index" class="mx-auto w-full max-w-7xl px-6 pb-20 md:px-12 md:pb-28">
 		<section class="flex gap-6 py-10 md:gap-8 md:py-12">
 			<aside aria-hidden="true" class="hidden w-12 shrink-0 flex-col items-start gap-4 border-l border-border pl-3 pt-2 md:flex">

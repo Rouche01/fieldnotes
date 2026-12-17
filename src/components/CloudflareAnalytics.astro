@@ -1,0 +1,17 @@
+---
+import { ANALYTICS, analyticsEnabled } from '../lib/analytics';
+
+const enabled = analyticsEnabled();
+const token = ANALYTICS.cloudflareWebAnalyticsToken.trim();
+---
+
+{
+	enabled ? (
+		<script
+			is:inline
+			defer
+			src="https://static.cloudflareinsights.com/beacon.min.js"
+			data-cf-beacon={JSON.stringify({ token })}
+		/>
+	) : null
+}

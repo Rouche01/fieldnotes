@@ -16,7 +16,8 @@
     "setup:directus": "tsx scripts/setup-directus.ts",
     "setup:series": "tsx scripts/setup-series.ts",
     "seed:voltmem-series": "tsx scripts/seed-voltmem-series.ts",
-    "import:devto": "tsx scripts/import-devto.ts"
+    "import:devto": "tsx scripts/import-devto.ts",
+    "clear:dev-canonicals": "tsx scripts/clear-dev-canonicals.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

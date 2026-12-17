@@ -86,8 +86,31 @@ Read-only on **`fieldnotes`**, **`series`**, and **`directus_files`**. See [`inf
 ### 3. Cloudflare Pages
 
 1. Create Pages project **`fieldnotes`** (direct upload / Wrangler; CI deploys `dist/`)
-2. Custom domain: `fieldnotes.theemate.com`
+2. Custom domain: `fieldnotes.theemate.com` (canonical host — matches [`SITE.url`](src/lib/site.ts))
 3. DNS (theemate.com zone): CNAME → the Pages hostname Cloudflare shows
+
+### 3b. Cloudflare Web Analytics (per-path pageviews)
+
+Beacon lives in [`src/lib/analytics.ts`](src/lib/analytics.ts) + [`src/components/CloudflareAnalytics.astro`](src/components/CloudflareAnalytics.astro). Empty token = no script.
+
+1. Cloudflare dashboard → **Web Analytics** → **Add a site** for `fieldnotes.theemate.com` (or Pages → **fieldnotes** → **Metrics** → Enable Web Analytics)
+2. Copy the site **token** from Manage site / the JS snippet
+3. Set `cloudflareWebAnalyticsToken` in [`src/lib/analytics.ts`](src/lib/analytics.ts) (public — safe to commit)
+4. Deploy, open a post, confirm `beacon.min.js` loads
+5. Web Analytics → site → filter/dimension **Path** (e.g. `/your-slug/`) for per-page views
+
+If Pages Metrics auto-inject works for your project, you can still keep the manual beacon for Direct Upload reliability, or clear the token and rely on injection only — do not double-load both.
+
+### 3c. Search Console (hand checklist)
+
+Not required for crawling, but needed to submit the sitemap and watch coverage/indexing.
+
+1. [Google Search Console](https://search.google.com/search-console) → add a property for `https://fieldnotes.theemate.com` (URL-prefix) or a domain property for `theemate.com`
+2. Verify ownership (DNS TXT on `theemate.com`, HTML meta tag, or Cloudflare — pick one)
+3. Sitemaps → submit `https://fieldnotes.theemate.com/sitemap-index.xml`
+4. Optional: [Bing Webmaster Tools](https://www.bing.com/webmasters) → add the same site → import from Google or submit the same sitemap
+
+Canonical host is apex `fieldnotes.theemate.com` ([`SITE.url`](src/lib/site.ts)). Prefer that property over `www`.
 
 ### 4. Directus → rebuild Flow
 

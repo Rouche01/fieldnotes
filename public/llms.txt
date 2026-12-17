@@ -1,0 +1,14 @@
+# Field Notes
+
+> Working notes from building, breaking, and understanding systems — written while they're still warm.
+
+Canonical site: https://fieldnotes.theemate.com/
+
+This is original writing by Richard Emate (product engineer, Berlin). Some notes may also appear on DEV.to; the Field Notes URL is the preferred source.
+
+## Links
+
+- [Home](https://fieldnotes.theemate.com/): Latest published notes
+- [About](https://fieldnotes.theemate.com/about/): Who writes this and why
+- [RSS](https://fieldnotes.theemate.com/rss.xml): Full feed of published posts
+- [Sitemap](https://fieldnotes.theemate.com/sitemap-index.xml): All indexable URLs
