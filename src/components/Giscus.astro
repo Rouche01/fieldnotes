@@ -1,0 +1,93 @@
+---
+import { GISCUS, giscusEnabled } from '../lib/giscus';
+
+const enabled = giscusEnabled();
+---
+
+{
+	enabled ? (
+		<section class="giscus-section mt-12 border-t border-border pt-8" aria-labelledby="discussion-heading">
+			<h2 id="discussion-heading" class="mb-6 text-lg font-semibold tracking-tight text-foreground">
+				Discussion
+			</h2>
+			<p class="mb-6 text-sm text-muted-foreground">
+				Comments and reactions live on GitHub Discussions. Sign in with GitHub to join in.
+			</p>
+			<div class="giscus" data-giscus-root></div>
+			<script is:inline define:vars={{
+				repo: GISCUS.repo,
+				repoId: GISCUS.repoId,
+				category: GISCUS.category,
+				categoryId: GISCUS.categoryId,
+				mapping: GISCUS.mapping,
+				strict: GISCUS.strict,
+				reactionsEnabled: GISCUS.reactionsEnabled,
+				emitMetadata: GISCUS.emitMetadata,
+				inputPosition: GISCUS.inputPosition,
+				lang: GISCUS.lang,
+				loading: GISCUS.loading,
+				themeLight: GISCUS.themes.light,
+				themeDark: GISCUS.themes.dark,
+			}}>
+				(() => {
+					const ORIGIN = 'https://giscus.app';
+
+					function appearance() {
+						return document.documentElement.getAttribute('data-appearance') === 'light'
+							? 'light'
+							: 'dark';
+					}
+
+					function themeFor(a) {
+						return a === 'light' ? themeLight : themeDark;
+					}
+
+					function setTheme(theme) {
+						const iframe = document.querySelector('iframe.giscus-frame');
+						if (!iframe?.contentWindow) return;
+						iframe.contentWindow.postMessage(
+							{ giscus: { setConfig: { theme } } },
+							ORIGIN,
+						);
+					}
+
+					function mount() {
+						if (document.querySelector('script[data-giscus-script]')) return;
+
+						const script = document.createElement('script');
+						script.src = `${ORIGIN}/client.js`;
+						script.async = true;
+						script.crossOrigin = 'anonymous';
+						script.dataset.giscusScript = 'true';
+						script.setAttribute('data-repo', repo);
+						script.setAttribute('data-repo-id', repoId);
+						script.setAttribute('data-category', category);
+						script.setAttribute('data-category-id', categoryId);
+						script.setAttribute('data-mapping', mapping);
+						script.setAttribute('data-strict', strict);
+						script.setAttribute('data-reactions-enabled', reactionsEnabled);
+						script.setAttribute('data-emit-metadata', emitMetadata);
+						script.setAttribute('data-input-position', inputPosition);
+						script.setAttribute('data-theme', themeFor(appearance()));
+						script.setAttribute('data-lang', lang);
+						script.setAttribute('data-loading', loading);
+
+						const root = document.querySelector('[data-giscus-root]');
+						(root ?? document.body).appendChild(script);
+					}
+
+					if (document.readyState === 'loading') {
+						document.addEventListener('DOMContentLoaded', mount, { once: true });
+					} else {
+						mount();
+					}
+
+					new MutationObserver(() => setTheme(themeFor(appearance()))).observe(
+						document.documentElement,
+						{ attributes: true, attributeFilter: ['data-appearance'] },
+					);
+				})();
+			</script>
+		</section>
+	) : null
+}
