@@ -33,11 +33,10 @@ export function blogPostingJsonLd(input: {
 	datePublished?: string | null;
 	image?: string | null;
 }) {
-	const image = input.image?.trim()
-		? input.image.startsWith('http')
-			? input.image
-			: absoluteUrl(input.image)
-		: undefined;
+	const rawImage = input.image?.trim() || SITE.defaultOgImage;
+	const image = rawImage.startsWith('http')
+		? rawImage
+		: absoluteUrl(rawImage);
 
 	return {
 		'@context': 'https://schema.org',

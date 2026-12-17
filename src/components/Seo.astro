@@ -25,11 +25,10 @@ const {
 const fullTitle = title === SITE.name ? title : `${title} · ${SITE.name}`;
 const canonical = canonicalUrl?.trim() || absoluteUrl(canonicalPath);
 const desc = description?.trim() || SITE.description;
-const image = ogImage
-	? ogImage.startsWith('http')
-		? ogImage
-		: absoluteUrl(ogImage)
-	: undefined;
+const resolvedOg = ogImage?.trim() || SITE.defaultOgImage;
+const image = resolvedOg.startsWith('http')
+	? resolvedOg
+	: absoluteUrl(resolvedOg);
 
 const jsonLdBlocks = jsonLd
 	? Array.isArray(jsonLd)
@@ -46,11 +45,11 @@ const jsonLdBlocks = jsonLd
 <meta property="og:description" content={desc} />
 <meta property="og:type" content={ogType} />
 <meta property="og:url" content={canonical} />
-{image && <meta property="og:image" content={image} />}
-<meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+<meta property="og:image" content={image} />
+<meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={fullTitle} />
 <meta name="twitter:description" content={desc} />
-{image && <meta name="twitter:image" content={image} />}
+<meta name="twitter:image" content={image} />
 {
 	jsonLdBlocks.map((block) => (
 		<script type="application/ld+json" set:html={JSON.stringify(block)} />
