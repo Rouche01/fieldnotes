@@ -3,7 +3,11 @@
  * Requires DIRECTUS_URL + DIRECTUS_TOKEN; call bootstrapEnvAndTls() before use.
  */
 
+import { basename } from 'node:path';
+import { readFile } from 'node:fs/promises';
+
 export const FIELDNOTES_COLLECTION = 'fieldnotes';
+export const SERIES_COLLECTION = 'series';
 
 export type FieldNoteRef = {
 	id: string;
@@ -105,6 +109,75 @@ export async function importFileFromUrl(
 		return null;
 	}
 	return res.data?.id ?? null;
+}
+
+/** Upload a local file into directus_files. Returns file id or null on failure. */
+export async function uploadLocalFile(
+	filePath: string,
+	title: string,
+): Promise<string | null> {
+	const bytes = await readFile(filePath);
+	const name = basename(filePath);
+	const form = new FormData();
+	form.append(
+		'file',
+		new File([bytes], name, { type: 'application/octet-stream' }),
+	);
+	if (title.trim()) {
+		form.append('title', title.slice(0, 255));
+	}
+
+	let res: Response;
+	try {
+		res = await fetch(`${directusBaseUrl()}/files`, {
+			method: 'POST',
+			headers: {
+				Authorization: `Bearer ${requireEnv('DIRECTUS_TOKEN')}`,
+			},
+			body: form,
+		});
+	} catch (err) {
+		const message = err instanceof Error ? err.message : String(err);
+		throw new Error(`POST /files failed — ${message}`, { cause: err });
+	}
+
+	const text = await res.text();
+	let raw: unknown = null;
+	if (text) {
+		try {
+			raw = JSON.parse(text);
+		} catch {
+			raw = text;
+		}
+	}
+	const data =
+		raw && typeof raw === 'object' && raw !== null && 'data' in raw
+			? ((raw as { data: { id?: string } }).data ?? null)
+			: null;
+
+	if (!res.ok) {
+		console.warn(
+			`  local file upload failed (${res.status}) — continuing without file`,
+		);
+		return null;
+	}
+	return data?.id ?? null;
+}
+
+export async function findSeriesIdBySlug(slug: string): Promise<string | null> {
+	const trimmed = slug.trim();
+	if (!trimmed) return null;
+	const qs = new URLSearchParams({
+		'filter[slug][_eq]': trimmed,
+		fields: 'id,slug',
+		limit: '1',
+	});
+	const res = await directusApi<Array<{ id: string; slug: string }>>(
+		'GET',
+		`/items/${SERIES_COLLECTION}?${qs}`,
+	);
+	if (!res.ok) directusFail(`GET series by slug=${trimmed}`, res.status, res.raw);
+	return res.data?.[0]?.id ?? null;
 }
 
 export async function upsertFieldNote(
