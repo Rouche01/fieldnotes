@@ -219,6 +219,7 @@ async function ensureSeriesCollection(): Promise<void> {
 		collection: SERIES,
 		meta: {
 			icon: 'account_tree',
+			note: 'Field Notes series arcs — projects, experiments, and concepts that group related notes.',
 			display_template: '{{name}}',
 			accountability: 'all',
 		},

@@ -4,23 +4,31 @@ When a `fieldnotes` or `series` item is **created** or **updated**, Directus sho
 
 Workflow: [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) (`types: [directus-publish]`).
 
-You can reuse the same ThinkPad Directus env vars as creatuuls-lp if you add a **second** Flow (or a second webhook operation) aimed at this repo. Prefer a dedicated dispatch token scoped to `Rouche01/fieldnotes` when practical.
+Use a **dedicated** PAT for Field Notes — do not reuse creatuuls `GITHUB_REPO_DISPATCH_TOKEN`.
 
 ## 1. GitHub token (once)
 
-Fine-grained PAT (or classic `repo`) that can dispatch workflows on `Rouche01/fieldnotes`.
+Fine-grained PAT (or classic `repo`) that can dispatch workflows on `Rouche01/fieldnotes` only.
 
 On the ThinkPad Directus host `.env` (do not commit):
 
 ```env
-# Existing creatuuls vars may already set FLOWS_ENV_ALLOW_LIST — extend it.
-GITHUB_REPO_DISPATCH_TOKEN=ghp_...
+# Field Notes only (separate from creatuuls GITHUB_REPO_DISPATCH_TOKEN)
+GITHUB_FIELDNOTES_DISPATCH_TOKEN=github_pat_...
 GITHUB_FIELDNOTES_OWNER=Rouche01
 GITHUB_FIELDNOTES_NAME=fieldnotes
-FLOWS_ENV_ALLOW_LIST=...,GITHUB_REPO_DISPATCH_TOKEN,GITHUB_FIELDNOTES_OWNER,GITHUB_FIELDNOTES_NAME
+FLOWS_ENV_ALLOW_LIST=...,GITHUB_FIELDNOTES_DISPATCH_TOKEN,GITHUB_FIELDNOTES_OWNER,GITHUB_FIELDNOTES_NAME
 ```
 
-Restart Directus after changing `FLOWS_ENV_ALLOW_LIST`.
+Those vars must also be **passed into the container** via `docker-compose.yml` `environment:` (not only present in `.env`). Allow-list alone is not enough — if `GITHUB_FIELDNOTES_*` are missing inside the container, the webhook URL becomes `…/repos///dispatches` and GitHub never gets a valid dispatch.
+
+After changing compose or `.env`:
+
+```bash
+cd /opt/creatuuls-directus
+docker compose up -d
+docker compose exec directus env | grep GITHUB_FIELDNOTES
+```
 
 ## 2. Create the Flow in Directus Studio
 
@@ -42,7 +50,7 @@ Add operation **Webhook / Request URL**:
 | Key | `github_dispatch_fieldnotes` |
 | Method | `POST` |
 | URL | `https://api.github.com/repos/{{$env.GITHUB_FIELDNOTES_OWNER}}/{{$env.GITHUB_FIELDNOTES_NAME}}/dispatches` |
-| Headers | `Authorization` → `Bearer {{$env.GITHUB_REPO_DISPATCH_TOKEN}}` |
+| Headers | `Authorization` → `Bearer {{$env.GITHUB_FIELDNOTES_DISPATCH_TOKEN}}` |
 | | `Accept` → `application/vnd.github+json` |
 | | `X-GitHub-Api-Version` → `2022-11-28` |
 
