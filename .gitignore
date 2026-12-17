@@ -31,3 +31,9 @@ public/media/*
 # jetbrains setting folder
 .idea/
 .cursor/
+
+# Local blog drafts (template + README are committed)
+drafts/*
+!drafts/README.md
+!drafts/_template.md
+drafts/assets/

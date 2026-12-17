@@ -1,8 +1,8 @@
 ---
-import { ANALYTICS, analyticsEnabled } from '../lib/analytics';
+import { analyticsEnabled, cloudflareWebAnalyticsToken } from '../lib/analytics';
 
 const enabled = analyticsEnabled();
-const token = ANALYTICS.cloudflareWebAnalyticsToken.trim();
+const token = cloudflareWebAnalyticsToken();
 ---
 
 {

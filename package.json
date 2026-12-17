@@ -17,7 +17,8 @@
     "setup:series": "tsx scripts/setup-series.ts",
     "seed:voltmem-series": "tsx scripts/seed-voltmem-series.ts",
     "import:devto": "tsx scripts/import-devto.ts",
-    "clear:dev-canonicals": "tsx scripts/clear-dev-canonicals.ts"
+    "clear:dev-canonicals": "tsx scripts/clear-dev-canonicals.ts",
+    "publish:draft": "tsx scripts/publish-draft.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
@@ -36,6 +37,7 @@
     "@types/marked": "^5.0.2",
     "@types/node": "^26.0.0",
     "tsx": "^4.23.16",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "yaml": "^2.9.1"
   }
 }

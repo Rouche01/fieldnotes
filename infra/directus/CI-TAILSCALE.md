@@ -11,6 +11,7 @@ Required repo **variables** (no hardcoded defaults in the workflow):
 | `CMS_TAILSCALE_IP` | `<cms-tailscale-ip>` |
 | `DIRECTUS_URL` | `https://<cms-hostname>` |
 | `CF_PAGES_PROJECT` | `fieldnotes` (optional; defaults in workflow) |
+| `CLOUDFLARE_WEB_ANALYTICS_TOKEN` | public Web Analytics beacon (optional; not a secret) |
 
 The workflow:
 
