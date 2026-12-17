@@ -1,4 +1,4 @@
-function readEnv(name: string): string | undefined {
+export function readEnv(name: string): string | undefined {
 	const fromImport =
 		typeof import.meta !== 'undefined' && import.meta.env
 			? (import.meta.env[name] as string | undefined)

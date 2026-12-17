@@ -92,6 +92,7 @@ Do these once (or when rotating credentials). Details: [`infra/directus/CI-TAILS
 | `CMS_TAILSCALE_IP` | yes | Tailscale IP of the CMS host |
 | `DIRECTUS_URL` | yes | `https://<cms-hostname>` (Caddy on the Tailnet) |
 | `CF_PAGES_PROJECT` | no | Defaults to `fieldnotes` |
+| `CLOUDFLARE_WEB_ANALYTICS_TOKEN` | no | Public Web Analytics beacon token (not a secret) |
 
 ### 2. Directus `blog-build` role
 
@@ -105,15 +106,15 @@ Read-only on **`fieldnotes`**, **`series`**, and **`directus_files`**. See [`inf
 
 ### 3b. Cloudflare Web Analytics (per-path pageviews)
 
-Beacon lives in [`src/lib/analytics.ts`](src/lib/analytics.ts) + [`src/components/CloudflareAnalytics.astro`](src/components/CloudflareAnalytics.astro). Empty token = no script.
+Beacon is injected at build time from `CLOUDFLARE_WEB_ANALYTICS_TOKEN` ([`src/lib/analytics.ts`](src/lib/analytics.ts)). Empty = no script. This is the public site token from Cloudflare’s snippet — **not** an API credential, so use a GitHub **variable**, not a secret.
 
 1. Cloudflare dashboard → **Web Analytics** → **Add a site** for `fieldnotes.theemate.com` (or Pages → **fieldnotes** → **Metrics** → Enable Web Analytics)
 2. Copy the site **token** from Manage site / the JS snippet
-3. Set `cloudflareWebAnalyticsToken` in [`src/lib/analytics.ts`](src/lib/analytics.ts) (public — safe to commit)
+3. Local: set `CLOUDFLARE_WEB_ANALYTICS_TOKEN` in `.env`. CI: Settings → **Variables** → same name (optional)
 4. Deploy, open a post, confirm `beacon.min.js` loads
 5. Web Analytics → site → filter/dimension **Path** (e.g. `/your-slug/`) for per-page views
 
-If Pages Metrics auto-inject works for your project, you can still keep the manual beacon for Direct Upload reliability, or clear the token and rely on injection only — do not double-load both.
+If Pages Metrics auto-inject works for your project, you can still keep the manual beacon for Direct Upload reliability, or leave the variable unset and rely on injection only — do not double-load both.
 
 ### 3c. Search Console (hand checklist)
 

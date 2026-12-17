@@ -1,16 +1,17 @@
+import { readEnv } from './config';
+
 /**
  * Cloudflare Web Analytics (privacy-friendly, no cookies).
- * Token is public (ships in HTML). Paste from:
- * Cloudflare dashboard → Web Analytics → Manage site → JS snippet
- * Or Pages → fieldnotes → Metrics → Enable (then copy token if using manual beacon).
+ * Beacon token is public (ships in HTML) — not an API credential.
+ * Set at build time via CLOUDFLARE_WEB_ANALYTICS_TOKEN (local `.env` or
+ * GitHub Actions *variable*, not a secret). Empty = no script.
  *
  * Path breakdown: Web Analytics → site → filter/dimension Path (e.g. `/slug/`).
  */
-export const ANALYTICS = {
-	/** Empty = beacon not injected. Public — safe to commit (same as the HTML snippet). */
-	cloudflareWebAnalyticsToken: 'f882efb3def744779a1115302209ded7',
-} as const;
+export function cloudflareWebAnalyticsToken(): string {
+	return readEnv('CLOUDFLARE_WEB_ANALYTICS_TOKEN') ?? '';
+}
 
 export function analyticsEnabled(): boolean {
-	return ANALYTICS.cloudflareWebAnalyticsToken.trim().length > 0;
+	return cloudflareWebAnalyticsToken().length > 0;
 }

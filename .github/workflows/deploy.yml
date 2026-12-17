@@ -97,6 +97,8 @@ jobs:
         env:
           DIRECTUS_URL: ${{ vars.DIRECTUS_URL }}
           DIRECTUS_TOKEN: ${{ secrets.DIRECTUS_TOKEN }}
+          # Public beacon token (optional). Repo *variable*, not a secret — empty skips analytics.
+          CLOUDFLARE_WEB_ANALYTICS_TOKEN: ${{ vars.CLOUDFLARE_WEB_ANALYTICS_TOKEN }}
           # Match local .env — Node cannot verify Caddy Local Authority without the root CA
           DIRECTUS_INSECURE_TLS: "1"
         run: |
