@@ -89,6 +89,18 @@ Read-only on **`fieldnotes`**, **`series`**, and **`directus_files`**. See [`inf
 2. Custom domain: `fieldnotes.theemate.com`
 3. DNS (theemate.com zone): CNAME → the Pages hostname Cloudflare shows
 
+### 3b. Cloudflare Web Analytics (per-path pageviews)
+
+Beacon lives in [`src/lib/analytics.ts`](src/lib/analytics.ts) + [`src/components/CloudflareAnalytics.astro`](src/components/CloudflareAnalytics.astro). Empty token = no script.
+
+1. Cloudflare dashboard → **Web Analytics** → **Add a site** for `fieldnotes.theemate.com` (or Pages → **fieldnotes** → **Metrics** → Enable Web Analytics)
+2. Copy the site **token** from Manage site / the JS snippet
+3. Set `cloudflareWebAnalyticsToken` in [`src/lib/analytics.ts`](src/lib/analytics.ts) (public — safe to commit)
+4. Deploy, open a post, confirm `beacon.min.js` loads
+5. Web Analytics → site → filter/dimension **Path** (e.g. `/your-slug/`) for per-page views
+
+If Pages Metrics auto-inject works for your project, you can still keep the manual beacon for Direct Upload reliability, or clear the token and rely on injection only — do not double-load both.
+
 ### 4. Directus → rebuild Flow
 
 Create the Flow in Studio for collections `fieldnotes` + `series` with `event_type: directus-publish`. JSON body and env allow-list: [`infra/directus/REBUILD-FLOW.md`](infra/directus/REBUILD-FLOW.md).

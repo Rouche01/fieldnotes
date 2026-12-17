@@ -3,6 +3,7 @@ import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Seo from '../components/Seo.astro';
+import CloudflareAnalytics from '../components/CloudflareAnalytics.astro';
 import { SITE } from '../lib/site';
 
 interface Props {
@@ -49,5 +50,6 @@ const props = Astro.props;
 		<SiteHeader active={props.active ?? 'index'} />
 		<slot />
 		<SiteFooter />
+		<CloudflareAnalytics />
 	</body>
 </html>
