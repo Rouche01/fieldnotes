@@ -90,6 +90,15 @@ export async function materializePosts(): Promise<FieldNote[]> {
 		);
 	}
 
+	// Belt-and-suspenders: never write drafts / future posts into the build input.
+	const now = Date.now();
+	posts = posts.filter((p) => {
+		if (p.status !== 'published') return false;
+		if (!p.published_at) return false;
+		const t = Date.parse(p.published_at);
+		return Number.isFinite(t) && t <= now;
+	});
+
 	await writeFile(GENERATED_POSTS_PATH, `${JSON.stringify(posts, null, 2)}\n`, 'utf8');
 	return posts;
 }

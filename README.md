@@ -86,7 +86,7 @@ Read-only on **`fieldnotes`**, **`series`**, and **`directus_files`**. See [`inf
 ### 3. Cloudflare Pages
 
 1. Create Pages project **`fieldnotes`** (direct upload / Wrangler; CI deploys `dist/`)
-2. Custom domain: `fieldnotes.theemate.com`
+2. Custom domain: `fieldnotes.theemate.com` (canonical host — matches [`SITE.url`](src/lib/site.ts))
 3. DNS (theemate.com zone): CNAME → the Pages hostname Cloudflare shows
 
 ### 3b. Cloudflare Web Analytics (per-path pageviews)
