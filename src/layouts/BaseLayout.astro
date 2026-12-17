@@ -13,6 +13,7 @@ interface Props {
 	canonicalUrl?: string | null;
 	ogImage?: string | null;
 	ogType?: 'website' | 'article';
+	jsonLd?: Record<string, unknown> | Record<string, unknown>[] | null;
 	active?: 'index' | 'about';
 }
 

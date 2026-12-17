@@ -8,6 +8,8 @@ interface Props {
 	canonicalUrl?: string | null;
 	ogImage?: string | null;
 	ogType?: 'website' | 'article';
+	/** Optional schema.org JSON-LD object(s) */
+	jsonLd?: Record<string, unknown> | Record<string, unknown>[] | null;
 }
 
 const {
@@ -17,6 +19,7 @@ const {
 	canonicalUrl,
 	ogImage,
 	ogType = 'website',
+	jsonLd = null,
 } = Astro.props;
 
 const fullTitle = title === SITE.name ? title : `${title} · ${SITE.name}`;
@@ -27,6 +30,12 @@ const image = ogImage
 		? ogImage
 		: absoluteUrl(ogImage)
 	: undefined;
+
+const jsonLdBlocks = jsonLd
+	? Array.isArray(jsonLd)
+		? jsonLd
+		: [jsonLd]
+	: [];
 ---
 
 <title>{fullTitle}</title>
@@ -42,3 +51,8 @@ const image = ogImage
 <meta name="twitter:title" content={fullTitle} />
 <meta name="twitter:description" content={desc} />
 {image && <meta name="twitter:image" content={image} />}
+{
+	jsonLdBlocks.map((block) => (
+		<script type="application/ld+json" set:html={JSON.stringify(block)} />
+	))
+}

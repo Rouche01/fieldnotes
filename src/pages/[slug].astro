@@ -6,6 +6,8 @@ import { getAllPosts } from '../lib/posts';
 import { formatDate, noteNumberForSlug, readingMinutes } from '../lib/format';
 import { renderMarkdown } from '../lib/markdown';
 import { getSeriesParts, seriesPrevNext } from '../lib/series';
+import { blogPostingJsonLd } from '../lib/jsonld';
+import { absoluteUrl } from '../lib/site';
 import type { FieldNote } from '../lib/types';
 
 export async function getStaticPaths() {
@@ -41,15 +43,24 @@ const html = await renderMarkdown(post.body ?? '');
 const date = formatDate(post.published_at);
 const mins = readingMinutes(post.body);
 const number = noteNumberForSlug(all, post.slug);
+const canonicalPath = `/${post.slug}/`;
+const pageUrl = absoluteUrl(canonicalPath);
 ---
 
 <BaseLayout
 	title={post.title}
 	description={post.summary}
-	canonicalPath={`/${post.slug}/`}
+	canonicalPath={canonicalPath}
 	canonicalUrl={post.canonical_url}
 	ogImage={post.cover_image}
 	ogType="article"
+	jsonLd={blogPostingJsonLd({
+		title: post.title,
+		description: post.summary?.trim() || post.title,
+		url: pageUrl,
+		datePublished: post.published_at,
+		image: post.cover_image,
+	})}
 	active="index"
 >
 	<main class="mx-auto flex w-full max-w-7xl flex-col gap-8 p-6 md:flex-row md:gap-12 md:p-12">
