@@ -111,6 +111,27 @@ export async function importFileFromUrl(
 	return res.data?.id ?? null;
 }
 
+function mimeFromFilename(name: string): string {
+	const ext = name.includes('.') ? name.slice(name.lastIndexOf('.')).toLowerCase() : '';
+	switch (ext) {
+		case '.jpg':
+		case '.jpeg':
+			return 'image/jpeg';
+		case '.png':
+			return 'image/png';
+		case '.gif':
+			return 'image/gif';
+		case '.webp':
+			return 'image/webp';
+		case '.svg':
+			return 'image/svg+xml';
+		case '.avif':
+			return 'image/avif';
+		default:
+			return 'application/octet-stream';
+	}
+}
+
 /** Upload a local file into directus_files. Returns file id or null on failure. */
 export async function uploadLocalFile(
 	filePath: string,
@@ -118,11 +139,9 @@ export async function uploadLocalFile(
 ): Promise<string | null> {
 	const bytes = await readFile(filePath);
 	const name = basename(filePath);
+	const mime = mimeFromFilename(name);
 	const form = new FormData();
-	form.append(
-		'file',
-		new File([bytes], name, { type: 'application/octet-stream' }),
-	);
+	form.append('file', new File([bytes], name, { type: mime }));
 	if (title.trim()) {
 		form.append('title', title.slice(0, 255));
 	}
