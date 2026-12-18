@@ -18,18 +18,21 @@
     "seed:voltmem-series": "tsx scripts/seed-voltmem-series.ts",
     "import:devto": "tsx scripts/import-devto.ts",
     "clear:dev-canonicals": "tsx scripts/clear-dev-canonicals.ts",
-    "publish:draft": "tsx scripts/publish-draft.ts"
+    "publish:draft": "tsx scripts/publish-draft.ts",
+    "mcp": "tsx mcp/server.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
     "@directus/sdk": "^27.2.0",
+    "@modelcontextprotocol/server": "^2.6.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.2",
     "github-slugger": "^2.0.0",
     "katex": "^0.19.1",
     "marked": "^18.4.2",
     "shiki": "^4.6.1",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",

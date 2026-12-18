@@ -4,14 +4,15 @@ New posts are authored as Markdown with YAML frontmatter under [`drafts/`](draft
 
 When the user wants a new or updated post:
 
-1. Copy or edit `drafts/<slug>.md` using [`drafts/_template.md`](drafts/_template.md) frontmatter fields (`title`, `slug`, `status`, `published_at`, `summary`, `tags`, `canonical_url`, optional `series` / `series_part` / `cover_image`).
-2. Keep `slug` stable after the post is published on the site.
-3. Prefer publishing through the script (not raw REST in chat unless the user asks):
-   - `DRY_RUN=1 npm run publish:draft -- drafts/<file>.md` — validate and show payload
-   - `npm run publish:draft -- drafts/<file>.md` — requires Tailscale and a **write/admin** `DIRECTUS_TOKEN` in `.env` (never the read-only `blog-build` CI token)
-4. For `status: published`, `published_at` must be set (ISO8601). Site builds only include published notes with `published_at` ≤ now.
-5. Do not commit draft bodies. Do not delete Directus `fieldnotes` items unless the user explicitly confirms.
-6. Optional: Directus MCP `items` on `fieldnotes` may upsert the same payload; prefer `npm run publish:draft` when both are available.
+1. Prefer the **fieldnotes** MCP (`create_draft`, `write_draft`, `add_cover`, `dry_run`, `publish_draft`, `get_post`). Drafts always live in this repo’s `drafts/`, even if another project is open.
+2. Otherwise copy or edit `drafts/<slug>.md` using [`drafts/_template.md`](drafts/_template.md) frontmatter fields (`title`, `slug`, `status`, `published_at`, `summary`, `tags`, `canonical_url`, optional `series` / `series_part` / `cover_image`).
+3. Keep `slug` stable after the post is published on the site.
+4. Prefer publishing through the script or MCP (not raw REST in chat unless the user asks):
+   - `dry_run` / `DRY_RUN=1 npm run publish:draft -- drafts/<file>.md` — validate and show payload
+   - `publish_draft` / `npm run publish:draft -- drafts/<file>.md` — requires Tailscale and a **write/admin** `DIRECTUS_TOKEN` in `.env` (never the read-only `blog-build` CI token)
+5. For `status: published`, `published_at` must be set (ISO8601) and ≤ now. MCP `publish_draft` also requires `confirm: true` to go live.
+6. Do not commit draft bodies. Do not delete Directus `fieldnotes` items unless the user explicitly confirms.
+7. Optional: Directus MCP `items` on `fieldnotes` may upsert the same payload; prefer fieldnotes MCP or `npm run publish:draft` when available.
 
 ## Development
 

@@ -6,7 +6,7 @@ WIP posts live here as Markdown with YAML frontmatter. They are **gitignored** (
 
 1. Copy the template: `cp drafts/_template.md drafts/my-post.md`
 2. Fill frontmatter and write the body.
-3. Dry-run publish (once `npm run publish:draft` exists):
+3. Dry-run publish:
    ```sh
    DRY_RUN=1 npm run publish:draft -- drafts/my-post.md
    ```
@@ -14,7 +14,26 @@ WIP posts live here as Markdown with YAML frontmatter. They are **gitignored** (
    ```sh
    npm run publish:draft -- drafts/my-post.md
    ```
-5. When ready for the live site, set `status: published` and `published_at` to an ISO8601 time, then publish again. The Directus rebuild Flow deploys static HTML to Cloudflare Pages.
+5. When ready for the live site, set `status: published` and `published_at` to an ISO8601 time that is not in the future, then publish again. The Directus rebuild Flow deploys static HTML to Cloudflare Pages.
+
+## MCP (any local client)
+
+The fieldnotes MCP always reads and writes **this** `drafts/` folder, even when another repo is open.
+
+Typical flow: `create_draft` → `write_draft` / `add_cover` → `dry_run` → `publish_draft`.
+
+| Tool | Action |
+| --- | --- |
+| `list_drafts` | Local draft slug, title, status, mtime |
+| `read_draft` | Frontmatter + body |
+| `create_draft` | New `drafts/<slug>.md` from the template (`status: draft`) |
+| `write_draft` | Replace or patch a draft; slug stays stable |
+| `add_cover` | Copy a local image into `drafts/assets/` |
+| `dry_run` | Validate and show the Directus payload |
+| `publish_draft` | Upsert Directus; `status: published` needs `confirm: true` |
+| `get_post` | Read the Directus row by slug |
+
+Cursor: personal MCP config starts `npm run mcp --silent --prefix /Users/richardemate/Projects/fieldnotes`. Other clients should use that same stdio command. Do not put `DIRECTUS_TOKEN` in MCP config; the server loads this repo’s `.env`.
 
 Optional: after a successful publish, move the file to `drafts/.published/` (also gitignored) so you do not accidentally re-upsert an old draft.
 
@@ -44,4 +63,4 @@ Put local images in `drafts/assets/` (gitignored). Reference them in frontmatter
 
 ## Optional: Directus MCP
 
-In Cursor you can upsert the same payload via the Directus MCP `items` tool: read by `slug`, then `create` or `update` on `fieldnotes`. Prefer `npm run publish:draft` when both are available — it is versioned and supports `DRY_RUN`.
+Directus MCP `items` can upsert `fieldnotes` directly. Prefer the fieldnotes MCP or `npm run publish:draft` so drafts, `DRY_RUN`, cover upload, and `published_at` checks stay in one path.

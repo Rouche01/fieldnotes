@@ -48,6 +48,12 @@ Role + read-only build token steps: [`infra/directus/README.md`](infra/directus/
 
 Work in Cursor on gitignored files under [`drafts/`](drafts/) — copy [`drafts/_template.md`](drafts/_template.md) and see [`drafts/README.md`](drafts/README.md) for frontmatter fields.
 
+From any local repo, Cursor can use the **fieldnotes** MCP (`create_draft`, `write_draft`, `dry_run`, `publish_draft`). Other MCP clients on this machine can spawn the same stdio server:
+
+```sh
+npm run mcp --silent --prefix /Users/richardemate/Projects/fieldnotes
+```
+
 Publish uses a **write/admin** `DIRECTUS_TOKEN` in `.env` (not the read-only CI token). Tailscale must reach Directus.
 
 ```sh
@@ -55,7 +61,7 @@ DRY_RUN=1 npm run publish:draft -- drafts/my-post.md
 npm run publish:draft -- drafts/my-post.md
 ```
 
-Set `status: published` and `published_at` when the note should appear on the site. The Directus rebuild Flow deploys to Cloudflare Pages.
+Set `status: published` and `published_at` (ISO8601, not in the future) when the note should appear on the site. The Directus rebuild Flow deploys static HTML to Cloudflare Pages.
 
 ## Commands
 
@@ -72,6 +78,7 @@ Set `status: published` and `published_at` when the note should appear on the si
 | `npm run seed:voltmem-series` | Upsert VoltMem series parts |
 | `npm run import:devto` | Import DEV.to posts into Directus |
 | `npm run publish:draft` | Upsert a local `drafts/*.md` file into Directus (admin token; see `drafts/`) |
+| `npm run mcp` | Stdio MCP for drafts from any local client (`--silent` when spawned by MCP hosts) |
 
 ## Deploy checklist (hand)
 
