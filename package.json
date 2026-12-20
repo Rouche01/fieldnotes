@@ -19,6 +19,7 @@
     "import:devto": "tsx scripts/import-devto.ts",
     "clear:dev-canonicals": "tsx scripts/clear-dev-canonicals.ts",
     "publish:draft": "tsx scripts/publish-draft.ts",
+    "crosspost:devto": "tsx scripts/crosspost-devto.ts",
     "preview:draft": "tsx scripts/preview-draft.ts",
     "mcp": "tsx mcp/server.ts"
   },

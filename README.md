@@ -64,6 +64,16 @@ npm run preview:draft -- drafts/my-post.md
 
 Set `status: published` and `published_at` (ISO8601, not in the future) when the note should appear on the site. The Directus rebuild Flow deploys static HTML to Cloudflare Pages.
 
+Cross-posting to DEV.to is a separate, explicit step. `publish:draft` never copies a note to DEV.to. After the Field Notes URL is live:
+
+```sh
+DRY_RUN=1 npm run crosspost:devto -- my-post
+npm run crosspost:devto -- my-post
+npm run crosspost:devto -- my-post --publish
+```
+
+Needs `DEVTO_API_KEY` in `.env`. The first write saves a DEV.to draft with `canonical_url` set to the Field Notes URL. `--publish` makes that DEV.to article public. Re-running the same slug updates the existing DEV.to article.
+
 ## Commands
 
 | Command | Action |
@@ -80,6 +90,7 @@ Set `status: published` and `published_at` (ISO8601, not in the future) when the
 | `npm run seed:voltmem-series` | Upsert VoltMem series parts |
 | `npm run import:devto` | Import DEV.to posts into Directus |
 | `npm run publish:draft` | Upsert a local `drafts/*.md` file into Directus (admin token; see `drafts/`) |
+| `npm run crosspost:devto` | Explicitly create/update one DEV.to article from a live Field Note |
 | `npm run mcp` | Stdio MCP for drafts from any local client (`--silent` when spawned by MCP hosts) |
 
 ## Deploy checklist (hand)

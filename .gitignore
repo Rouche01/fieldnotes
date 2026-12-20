@@ -37,3 +37,6 @@ drafts/*
 !drafts/README.md
 !drafts/_template.md
 drafts/assets/
+
+# Local DEV.to article id map after an explicit cross-post
+.crosspost/

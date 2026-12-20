@@ -20,6 +20,7 @@ WIP posts live here as Markdown with YAML frontmatter. They are **gitignored** (
    npm run publish:draft -- drafts/my-post.md
    ```
 6. When ready for the live site, set `status: published` and `published_at` to an ISO8601 time that is not in the future, then publish again. The Directus rebuild Flow deploys static HTML to Cloudflare Pages.
+7. Optional: after `https://fieldnotes.theemate.com/<slug>/` is live, cross-post that slug to DEV.to with `npm run crosspost:devto -- <slug>` or MCP `crosspost_devto`. Publishing a draft never copies it to DEV.to.
 
 ## MCP (any local client)
 
@@ -38,6 +39,7 @@ Typical flow: `create_draft` → `write_draft` / `add_cover` → `preview_draft`
 | `dry_run` | Validate and show the Directus payload |
 | `publish_draft` | Upsert Directus; `status: published` needs `confirm: true` |
 | `get_post` | Read the Directus row by slug |
+| `crosspost_devto` | Explicitly create/update one DEV.to article from a live Field Note |
 
 Cursor: personal MCP config starts `npm run mcp --silent --prefix /Users/richardemate/Projects/fieldnotes`. Other clients should use that same stdio command. Do not put `DIRECTUS_TOKEN` in MCP config; the server loads this repo’s `.env`.
 
@@ -65,6 +67,7 @@ Put local images in `drafts/assets/` (gitignored). Reference them in frontmatter
 ## Tokens
 
 - **Local publish:** admin or write token in `.env` — not the read-only `blog-build` token used in CI.
+- **DEV.to cross-post:** `DEVTO_API_KEY` in `.env` (personal key from DEV.to Settings → Extensions). Local / MCP only.
 - **CI:** read-only; never run publish from GitHub Actions with a write token unless you add a dedicated, scoped role later.
 
 ## Optional: Directus MCP
