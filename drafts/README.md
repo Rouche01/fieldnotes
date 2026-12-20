@@ -6,21 +6,26 @@ WIP posts live here as Markdown with YAML frontmatter. They are **gitignored** (
 
 1. Copy the template: `cp drafts/_template.md drafts/my-post.md`
 2. Fill frontmatter and write the body.
-3. Dry-run publish:
+3. Preview the draft locally:
+   ```sh
+   npm run preview:draft -- drafts/my-post.md
+   ```
+   Opens nothing by itself; load the printed `drafts/.preview/<slug>.html` file. Local `cover_image` and body images from `drafts/assets/` are copied into the preview folder.
+4. Dry-run publish:
    ```sh
    DRY_RUN=1 npm run publish:draft -- drafts/my-post.md
    ```
-4. Push to Directus (Tailscale on, **write/admin** `DIRECTUS_TOKEN` in `.env`):
+5. Push to Directus (Tailscale on, **write/admin** `DIRECTUS_TOKEN` in `.env`):
    ```sh
    npm run publish:draft -- drafts/my-post.md
    ```
-5. When ready for the live site, set `status: published` and `published_at` to an ISO8601 time that is not in the future, then publish again. The Directus rebuild Flow deploys static HTML to Cloudflare Pages.
+6. When ready for the live site, set `status: published` and `published_at` to an ISO8601 time that is not in the future, then publish again. The Directus rebuild Flow deploys static HTML to Cloudflare Pages.
 
 ## MCP (any local client)
 
 The fieldnotes MCP always reads and writes **this** `drafts/` folder, even when another repo is open.
 
-Typical flow: `create_draft` → `write_draft` / `add_cover` → `dry_run` → `publish_draft`.
+Typical flow: `create_draft` → `write_draft` / `add_cover` → `preview_draft` → `dry_run` → `publish_draft`.
 
 | Tool | Action |
 | --- | --- |
@@ -29,6 +34,7 @@ Typical flow: `create_draft` → `write_draft` / `add_cover` → `dry_run` → `
 | `create_draft` | New `drafts/<slug>.md` from the template (`status: draft`) |
 | `write_draft` | Replace or patch a draft; slug stays stable |
 | `add_cover` | Copy a local image into `drafts/assets/` |
+| `preview_draft` | Render `drafts/.preview/<slug>.html`; returns path + `file://` URL, not HTML |
 | `dry_run` | Validate and show the Directus payload |
 | `publish_draft` | Upsert Directus; `status: published` needs `confirm: true` |
 | `get_post` | Read the Directus row by slug |

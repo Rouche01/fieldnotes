@@ -48,7 +48,7 @@ Role + read-only build token steps: [`infra/directus/README.md`](infra/directus/
 
 Work in Cursor on gitignored files under [`drafts/`](drafts/) — copy [`drafts/_template.md`](drafts/_template.md) and see [`drafts/README.md`](drafts/README.md) for frontmatter fields.
 
-From any local repo, Cursor can use the **fieldnotes** MCP (`create_draft`, `write_draft`, `dry_run`, `publish_draft`). Other MCP clients on this machine can spawn the same stdio server:
+From any local repo, Cursor can use the **fieldnotes** MCP (`create_draft`, `write_draft`, `preview_draft`, `dry_run`, `publish_draft`). Other MCP clients on this machine can spawn the same stdio server:
 
 ```sh
 npm run mcp --silent --prefix /Users/richardemate/Projects/fieldnotes
@@ -59,6 +59,7 @@ Publish uses a **write/admin** `DIRECTUS_TOKEN` in `.env` (not the read-only CI 
 ```sh
 DRY_RUN=1 npm run publish:draft -- drafts/my-post.md
 npm run publish:draft -- drafts/my-post.md
+npm run preview:draft -- drafts/my-post.md
 ```
 
 Set `status: published` and `published_at` (ISO8601, not in the future) when the note should appear on the site. The Directus rebuild Flow deploys static HTML to Cloudflare Pages.
@@ -73,6 +74,7 @@ Set `status: published` and `published_at` (ISO8601, not in the future) when the
 | `npm run build:mock` | Same with fixtures (`USE_MOCK=1`) |
 | `npm run check:dist` | Fail if Directus/homelab hosts appear in `dist/` |
 | `npm run preview` | Preview `dist/` locally |
+| `npm run preview:draft` | Render a local draft to `drafts/.preview/<slug>.html` |
 | `npm run setup:directus` | Create `fieldnotes` collection (admin token) |
 | `npm run setup:series` | Create `series` + note membership fields |
 | `npm run seed:voltmem-series` | Upsert VoltMem series parts |
