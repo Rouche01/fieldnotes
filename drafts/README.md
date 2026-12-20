@@ -25,7 +25,7 @@ WIP posts live here as Markdown with YAML frontmatter. They are **gitignored** (
 
 The fieldnotes MCP always reads and writes **this** `drafts/` folder, even when another repo is open.
 
-Typical flow: `create_draft` → `write_draft` / `add_cover` → `dry_run` → `publish_draft`.
+Typical flow: `create_draft` → `write_draft` / `add_cover` → `preview_draft` → `dry_run` → `publish_draft`.
 
 | Tool | Action |
 | --- | --- |
@@ -34,6 +34,7 @@ Typical flow: `create_draft` → `write_draft` / `add_cover` → `dry_run` → `
 | `create_draft` | New `drafts/<slug>.md` from the template (`status: draft`) |
 | `write_draft` | Replace or patch a draft; slug stays stable |
 | `add_cover` | Copy a local image into `drafts/assets/` |
+| `preview_draft` | Render `drafts/.preview/<slug>.html`; returns path + `file://` URL, not HTML |
 | `dry_run` | Validate and show the Directus payload |
 | `publish_draft` | Upsert Directus; `status: published` needs `confirm: true` |
 | `get_post` | Read the Directus row by slug |

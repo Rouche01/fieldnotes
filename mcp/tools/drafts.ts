@@ -3,10 +3,12 @@ import { z } from 'zod';
 import {
 	addCover,
 	createDraft,
+	draftPathForSlug,
 	listDrafts,
 	readDraft,
 	writeDraft,
 } from '../../scripts/lib/drafts';
+import { previewDraft } from '../../scripts/lib/preview-draft';
 import type { DraftFrontmatter } from '../../scripts/lib/publish-draft';
 import { runTool } from '../result';
 
@@ -100,5 +102,17 @@ export function registerDraftTools(server: McpServer): void {
 		},
 		async ({ slug, source_path }) =>
 			runTool(() => addCover({ slug, sourcePath: source_path })),
+	);
+
+	server.registerTool(
+		'preview_draft',
+		{
+			title: 'Preview draft',
+			description:
+				'Render a local draft to drafts/.preview/<slug>.html using the live markdown pipeline. Returns the file path and file URL; does not return HTML or open a browser.',
+			inputSchema: z.object({ slug: slugSchema }),
+		},
+		async ({ slug }) =>
+			runTool(() => previewDraft({ draftPath: draftPathForSlug(slug) })),
 	);
 }

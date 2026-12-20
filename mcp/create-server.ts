@@ -12,7 +12,7 @@ export function createFieldnotesServer(): McpServer {
 		{
 			instructions: [
 				'Author Field Notes posts as local markdown drafts in the fieldnotes repo, then upsert to Directus.',
-				'Flow: create_draft → write_draft / add_cover → dry_run → publish_draft.',
+				'Flow: create_draft → write_draft / add_cover → preview_draft → dry_run → publish_draft.',
 				'Default to status draft. Going live requires status published, published_at <= now, and publish_draft confirm=true.',
 				'Keep slug stable after publish. Prefer these tools over raw Directus items writes.',
 				'Never delete Directus items unless the user explicitly confirms. This server has no delete tool.',

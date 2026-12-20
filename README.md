@@ -48,7 +48,7 @@ Role + read-only build token steps: [`infra/directus/README.md`](infra/directus/
 
 Work in Cursor on gitignored files under [`drafts/`](drafts/) — copy [`drafts/_template.md`](drafts/_template.md) and see [`drafts/README.md`](drafts/README.md) for frontmatter fields.
 
-From any local repo, Cursor can use the **fieldnotes** MCP (`create_draft`, `write_draft`, `dry_run`, `publish_draft`). Other MCP clients on this machine can spawn the same stdio server:
+From any local repo, Cursor can use the **fieldnotes** MCP (`create_draft`, `write_draft`, `preview_draft`, `dry_run`, `publish_draft`). Other MCP clients on this machine can spawn the same stdio server:
 
 ```sh
 npm run mcp --silent --prefix /Users/richardemate/Projects/fieldnotes

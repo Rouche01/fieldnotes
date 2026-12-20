@@ -4,10 +4,11 @@ New posts are authored as Markdown with YAML frontmatter under [`drafts/`](draft
 
 When the user wants a new or updated post:
 
-1. Prefer the **fieldnotes** MCP (`create_draft`, `write_draft`, `add_cover`, `dry_run`, `publish_draft`, `get_post`). Drafts always live in this repo’s `drafts/`, even if another project is open.
+1. Prefer the **fieldnotes** MCP (`create_draft`, `write_draft`, `add_cover`, `preview_draft`, `dry_run`, `publish_draft`, `get_post`). Drafts always live in this repo’s `drafts/`, even if another project is open.
 2. Otherwise copy or edit `drafts/<slug>.md` using [`drafts/_template.md`](drafts/_template.md) frontmatter fields (`title`, `slug`, `status`, `published_at`, `summary`, `tags`, `canonical_url`, optional `series` / `series_part` / `cover_image`).
 3. Keep `slug` stable after the post is published on the site.
-4. Prefer publishing through the script or MCP (not raw REST in chat unless the user asks):
+4. Prefer previewing and publishing through the script or MCP (not raw REST in chat unless the user asks):
+   - `preview_draft` / `npm run preview:draft -- drafts/<file>.md` — render `drafts/.preview/<slug>.html`
    - `dry_run` / `DRY_RUN=1 npm run publish:draft -- drafts/<file>.md` — validate and show payload
    - `publish_draft` / `npm run publish:draft -- drafts/<file>.md` — requires Tailscale and a **write/admin** `DIRECTUS_TOKEN` in `.env` (never the read-only `blog-build` CI token)
 5. For `status: published`, `published_at` must be set (ISO8601) and ≤ now. MCP `publish_draft` also requires `confirm: true` to go live.
