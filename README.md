@@ -59,6 +59,7 @@ Publish uses a **write/admin** `DIRECTUS_TOKEN` in `.env` (not the read-only CI 
 ```sh
 DRY_RUN=1 npm run publish:draft -- drafts/my-post.md
 npm run publish:draft -- drafts/my-post.md
+npm run preview:draft -- drafts/my-post.md
 ```
 
 Set `status: published` and `published_at` (ISO8601, not in the future) when the note should appear on the site. The Directus rebuild Flow deploys static HTML to Cloudflare Pages.
@@ -73,6 +74,7 @@ Set `status: published` and `published_at` (ISO8601, not in the future) when the
 | `npm run build:mock` | Same with fixtures (`USE_MOCK=1`) |
 | `npm run check:dist` | Fail if Directus/homelab hosts appear in `dist/` |
 | `npm run preview` | Preview `dist/` locally |
+| `npm run preview:draft` | Render a local draft to `drafts/.preview/<slug>.html` |
 | `npm run setup:directus` | Create `fieldnotes` collection (admin token) |
 | `npm run setup:series` | Create `series` + note membership fields |
 | `npm run seed:voltmem-series` | Upsert VoltMem series parts |
