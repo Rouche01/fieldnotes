@@ -14,6 +14,7 @@ When the user wants a new or updated post:
 5. For `status: published`, `published_at` must be set (ISO8601) and ≤ now. MCP `publish_draft` also requires `confirm: true` to go live.
 6. Do not commit draft bodies. Do not delete Directus `fieldnotes` items unless the user explicitly confirms.
 7. Optional: Directus MCP `items` on `fieldnotes` may upsert the same payload; prefer fieldnotes MCP or `npm run publish:draft` when available.
+8. DEV.to cross-post is opt-in per slug. Use `crosspost_devto` / `npm run crosspost:devto -- <slug>` only when the user asks. Never cross-post as part of `publish_draft`. Default write is a DEV.to draft; going public on DEV.to needs `--publish` or MCP `publish: true` and `confirm: true`.
 
 ## Development
 

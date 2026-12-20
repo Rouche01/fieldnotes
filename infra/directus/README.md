@@ -145,7 +145,7 @@ Expect `pong` / JSON. A 401/403 means the token or permissions are wrong.
 
 Leave `canonical_url` empty for normal posts. Seo then emits `https://fieldnotes.theemate.com/<slug>/`.
 
-When cross-posting **to** DEV.to, set the **DEV article’s** canonical URL field to the Field Notes URL (done on DEV, not in Directus).
+When cross-posting **to** DEV.to, set the **DEV article’s** canonical URL field to the Field Notes URL (done on DEV, not in Directus). Prefer the explicit command `npm run crosspost:devto -- <slug>` or MCP `crosspost_devto`; `publish:draft` does not copy posts to DEV.to.
 
 Clear leftover DEV imports that still store a `dev.to` canonical:
 
